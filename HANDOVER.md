@@ -46,6 +46,11 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 2. Pasang env di langkah 2, lalu deploy.
 3. Cek `https://<domain>/api/health` -> harus `{"ok":true,"mode":"supabase",...}`.
 
+## 3b. Auth di mode supabase (belum dikerjakan)
+
+Mode `supabase` saat ini belum punya alur login: `src/lib/auth.ts` masih khusus mode `local` dan akan melempar error kalau `DATA_MODE=supabase`.
+Saat migrasi: pasang `@supabase/ssr`, ganti `getProfile()` jadi `supabase.auth.getUser()` + query `profiles`, dan arahkan form `/login` ke `signInWithPassword`. RLS `profiles` sudah mengizinkan user baca barisnya sendiri.
+
 ## 4. Verifikasi RLS setelah live
 
 Login sebagai tiap role lalu cek:

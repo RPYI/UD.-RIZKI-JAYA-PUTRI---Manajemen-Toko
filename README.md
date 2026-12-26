@@ -26,6 +26,18 @@ Semua akses data lewat `repo()` di `src/lib/data/index.ts`:
 
 Cek cepat: `GET /api/health` -> `{ok, mode, counts}`.
 
+## Login & role (Tahap 2)
+
+- `/login`: form email + password (mode lokal: password seed `demo123`) dan 5 tombol masuk cepat.
+- Sesi: cookie httpOnly `ts_uid` (12 jam, atur `LOCAL_SESSION_HOURS`). Cabang aktif: cookie `ts_cabang`.
+- `src/proxy.ts`: redirect ke `/login` kalau belum ada sesi (cek optimistis).
+- `src/app/(app)/layout.tsx`: shell admin (sidebar lipat + drawer mobile, topbar user/role/cabang).
+- Guard role: `requireAccess(href)` di tiap halaman; menu dari `menuFor(role)` di `src/lib/rbac.ts`.
+- Halaman modul belum dibuat -> `src/app/(app)/[...slug]/page.tsx` (placeholder + guard).
+- Auth mode `supabase` belum aktif (menyusul saat migrasi, pakai Supabase Auth + @supabase/ssr).
+
+UI primitif: shadcn/ui (components.json, style radix-nova, `src/components/ui/`) + Lucide icons.
+
 ## Skema & RLS
 
 `supabase/migrations/`:

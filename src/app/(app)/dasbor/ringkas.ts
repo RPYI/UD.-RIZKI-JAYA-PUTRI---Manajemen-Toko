@@ -14,7 +14,7 @@ import { rupiah } from "@/lib/utils";
 /** Angka ringkas untuk dasbor. Semua dihitung dari tabel nyata. */
 export async function ringkas() {
   const r = repo();
-  const [produk, stok, penjualan, hutang, bayarHutang, piutang, bayarPiutang] =
+  const [produk, stok, penjualan, hutang, bayarHutang, piutang, bayarPiutang, pelanggan] =
     await Promise.all([
       r.list<Produk>("produk"),
       r.listStok(),
@@ -23,6 +23,7 @@ export async function ringkas() {
       r.list<PembayaranHutang>("pembayaran_hutang"),
       r.list<Piutang>("piutang"),
       r.list<PembayaranPiutang>("pembayaran_piutang"),
+      r.list("pelanggan"),
     ]);
 
   const stokMap = new Map(stok.map((s) => [s.produk_id, s.qty]));
@@ -51,6 +52,7 @@ export async function ringkas() {
       { label: "Produk aktif", nilai: String(produk.filter((p) => p.aktif).length) },
       { label: "Stok menipis", nilai: String(menipis), catatan: "qty <= stok minimum" },
       { label: "Transaksi penjualan", nilai: String(penjualan.length) },
+      { label: "Pelanggan terdaftar", nilai: String(pelanggan.length) },
     ],
   };
 }
