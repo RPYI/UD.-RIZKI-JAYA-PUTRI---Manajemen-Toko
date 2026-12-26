@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents dimatikan: app internal, semua halaman dinamis per user/cabang.
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {

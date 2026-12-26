@@ -1,0 +1,62 @@
+# HANDOVER - Toko Syad
+
+Checklist memindahkan aplikasi dari mode `local` ke akun Supabase + Vercel milik klien.
+
+## 0. Status
+
+- Data layer punya dua mode lewat env `DATA_MODE`: `local` (JSON di `.data/db.json`, seed otomatis) dan `supabase`.
+- Skema SQL + RLS siap di `supabase/migrations/`.
+- Mode `local` tidak butuh internet maupun akun apa pun.
+
+## 1. Supabase (akun klien)
+
+1. Buat project baru di dashboard Supabase klien. Catat region dan database password.
+2. Buka SQL Editor, jalankan tiga file berurutan:
+   - `supabase/migrations/0001_schema.sql`
+   - `supabase/migrations/0002_rls.sql`
+   - `supabase/migrations/0003_views_seed.sql`
+3. Authentication > Sign In / Providers: matikan "Allow new users to sign up" (tanpa public sign-up).
+4. Authentication > Users > Add user, buat 5 akun (email + password, centang auto confirm):
+   - owner, keuangan, gudang, kasir, supervisor
+5. Insert baris `profiles` untuk tiap user id (SQL Editor):
+   ```sql
+   insert into profiles (id, nama, email, role) values
+     ('<uuid-owner>',      'Owner Toko Syad', 'owner@tokosyad.id',      'owner'),
+     ('<uuid-keuangan>',   'Admin Keuangan',  'keuangan@tokosyad.id',   'keuangan'),
+     ('<uuid-gudang>',     'Admin Gudang',    'gudang@tokosyad.id',     'gudang'),
+     ('<uuid-kasir>',      'Kasir 1',         'kasir@tokosyad.id',      'kasir'),
+     ('<uuid-supervisor>', 'Supervisor',      'supervisor@tokosyad.id', 'supervisor');
+   ```
+   Tanpa baris `profiles`, akun bisa login tapi semua akses ditolak RLS (by design).
+6. Project Settings > API: salin Project URL dan anon (publishable) key. Jangan pakai service_role di aplikasi.
+
+## 2. Env di Vercel
+
+Isi di Project Settings > Environment Variables (Production + Preview):
+
+```
+DATA_MODE=supabase
+NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+```
+
+## 3. Vercel (akun klien)
+
+1. Import repo GitHub klien ke Vercel. Framework terdeteksi Next.js, build `npm run build`.
+2. Pasang env di langkah 2, lalu deploy.
+3. Cek `https://<domain>/api/health` -> harus `{"ok":true,"mode":"supabase",...}`.
+
+## 4. Verifikasi RLS setelah live
+
+Login sebagai tiap role lalu cek:
+- kasir: tidak bisa buka `/laporan/laba-rugi`, tidak lihat HPP, tidak bisa tulis `produk`/`pembelian`.
+- gudang: bisa CRUD produk/supplier/pembelian, tidak bisa buka biaya operasional.
+- keuangan: bisa biaya operasional, hutang, piutang, laporan; tidak bisa ubah produk.
+- owner: semua menu.
+- anon tanpa login: `select` ke tabel mana pun harus 0 baris.
+
+## 5. Catatan teknis
+
+- Kolom `hpp` di tabel `produk` tidak bisa disembunyikan lewat RLS (RLS per baris, bukan per kolom). Penyembunyian HPP untuk kasir dilakukan di aplikasi + view `v_produk_kasir` (tanpa kolom hpp). Kalau perlu batas di DB juga: `revoke select on produk from authenticated;` lalu `grant select (id,kode,nama,kategori_id,satuan,harga_jual,stok_min,aktif) on produk to authenticated;` — tapi ini juga memotong gudang/owner, jadi lakukan hanya kalau memang mau.
+- Mode `supabase` memakai anon key + RLS. Sesi login (cookie) ditambahkan di Tahap 2 lewat `@supabase/ssr`.
+- Migrasi bersifat idempoten (`create table if not exists`, `create or replace`), aman dijalankan ulang kecuali policy (`create policy` akan error kalau sudah ada; drop dulu atau pakai project baru).

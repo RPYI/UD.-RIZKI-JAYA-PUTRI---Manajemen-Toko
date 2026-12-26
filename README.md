@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Toko Syad - Manajemen Toko, Gudang, Kasir (POS), Keuangan
 
-## Getting Started
+Aplikasi web internal Toko Syad. Next.js (App Router) + TypeScript + Tailwind + shadcn/ui.
+Data layer terpisah: mode `local` (JSON lokal, tanpa internet) untuk development, mode `supabase` siap migrasi.
 
-First, run the development server:
+## Jalan lokal
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # DATA_MODE=local
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.data/db.json` dibuat otomatis dari seed saat pertama kali diakses (gitignored).
+Hapus file itu untuk reset data.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Data layer
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Semua akses data lewat `repo()` di `src/lib/data/index.ts`:
 
-## Learn More
+- `src/lib/data/local.ts` - baca/tulis `.data/db.json`, seed dari `seed.ts`
+- `src/lib/data/supabase.ts` - Supabase client anon key (RLS aktif)
+- `src/lib/data/types.ts` - kontrak `Repo`
+- `src/lib/types.ts` - tipe tabel (snake_case, sama dengan kolom SQL)
+- `src/lib/rbac.ts` - 5 role + matriks menu (dipakai sidebar & guard rute)
 
-To learn more about Next.js, take a look at the following resources:
+Cek cepat: `GET /api/health` -> `{ok, mode, counts}`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Skema & RLS
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`supabase/migrations/`:
 
-## Deploy on Vercel
+- `0001_schema.sql` - 25 tabel
+- `0002_rls.sql` - helper `app_role()/has_role()` + policy per tabel
+- `0003_views_seed.sql` - view kasir tanpa HPP, seed master data
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Langkah pindah ke Supabase/Vercel: `HANDOVER.md`.
