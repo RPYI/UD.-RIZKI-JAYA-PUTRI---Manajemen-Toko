@@ -32,7 +32,7 @@ export interface MenuGroup {
 export const MENU: MenuGroup[] = [
   {
     label: "Dasbor",
-    items: [{ label: "Dasbor", href: "/dasbor", roles: ROLES }],
+    items: [{ label: "Dasbor", href: "/admin", roles: ROLES }],
   },
   {
     label: "Transaksi",
@@ -133,5 +133,5 @@ export function isReadOnly(role: Role, href: string): boolean {
 
 /** Halaman tujuan setelah login. */
 export function homeFor(): string {
-  return "/dasbor";
+  return "/admin";
 }

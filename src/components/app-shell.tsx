@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bell,
   ChevronLeft,
   ChevronRight,
   Database,
@@ -13,13 +14,16 @@ import {
   Menu as MenuIcon,
   ReceiptText,
   Settings,
+  Store,
   Truck,
   Warehouse,
+  Wifi,
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { logout, pilihCabangForm } from "@/lib/actions/auth";
+import type { AlertItem } from "@/lib/alert";
 import type { MenuGroup } from "@/lib/rbac";
 import { ROLE_LABEL } from "@/lib/rbac";
 import type { Cabang, Role } from "@/lib/types";
@@ -48,6 +52,8 @@ export function AppShell({
   menu,
   cabangList,
   cabangAktif,
+  alert,
+  tanggal,
   children,
 }: {
   nama: string;
@@ -55,11 +61,29 @@ export function AppShell({
   menu: MenuGroup[];
   cabangList: Cabang[];
   cabangAktif: Cabang | null;
+  alert: AlertItem[];
+  tanggal: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [lipat, setLipat] = useState(false);
   const [bukaHp, setBukaHp] = useState(false);
+  const [bukaNotif, setBukaNotif] = useState(false);
+  const [jam, setJam] = useState("");
+
+  useEffect(() => {
+    const tick = () =>
+      setJam(
+        new Date().toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
+      );
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const sidebar = (
     <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
@@ -68,7 +92,7 @@ export function AppShell({
         return (
           <div key={g.label} className="space-y-1">
             {!lipat && (
-              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-blue-100">
                 {g.label}
               </p>
             )}
@@ -81,13 +105,16 @@ export function AppShell({
                   onClick={() => setBukaHp(false)}
                   title={i.label}
                   className={cn(
-                    "flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors",
+                    "relative flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors",
                     aktif
-                      ? "bg-blue-50 font-medium text-blue-700"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                      ? "bg-white/15 font-medium text-white shadow-sm"
+                      : "text-blue-100/85 hover:bg-white/10 hover:text-white",
                     lipat && "justify-center",
                   )}
                 >
+                  {aktif && (
+                    <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-red-500" />
+                  )}
                   <Ikon className="size-4 shrink-0" />
                   {!lipat && <span className="truncate">{i.label}</span>}
                 </Link>
@@ -100,21 +127,29 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-slate-100">
       {/* sidebar desktop */}
       <aside
         className={cn(
-          "hidden shrink-0 flex-col border-r border-slate-200 bg-white md:flex",
+          "sticky top-0 hidden h-screen shrink-0 flex-col bg-linear-to-b from-blue-700 via-blue-800 to-indigo-950 md:flex",
           lipat ? "w-16" : "w-64",
         )}
       >
-        <div className="flex h-14 items-center justify-between border-b border-slate-200 px-3">
-          {!lipat && <span className="font-semibold text-slate-900">Toko Syad</span>}
+        <div className="flex h-16 items-center justify-between gap-2 px-3">
+          <Link href="/admin" className="flex min-w-0 items-center gap-2">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+              <Store className="size-4" />
+            </span>
+            {!lipat && (
+              <span className="truncate font-semibold tracking-tight text-white">Toko Syad</span>
+            )}
+          </Link>
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setLipat((v) => !v)}
             aria-label={lipat ? "Lebarkan sidebar" : "Lipat sidebar"}
+            className="text-blue-100 hover:bg-white/10 hover:text-white"
           >
             {lipat ? <ChevronRight /> : <ChevronLeft />}
           </Button>
@@ -125,17 +160,23 @@ export function AppShell({
       {/* drawer mobile */}
       {bukaHp && (
         <div className="fixed inset-0 z-40 flex md:hidden">
-          <div className="flex w-64 flex-col bg-white shadow-xl">
-            <div className="flex h-14 items-center justify-between border-b border-slate-200 px-3">
-              <span className="font-semibold text-slate-900">Toko Syad</span>
-              <Button variant="ghost" size="icon" onClick={() => setBukaHp(false)} aria-label="Tutup menu">
+          <div className="flex w-64 flex-col bg-linear-to-b from-blue-700 via-blue-800 to-indigo-950 shadow-xl">
+            <div className="flex h-16 items-center justify-between px-3">
+              <span className="font-semibold text-white">Toko Syad</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setBukaHp(false)}
+                aria-label="Tutup menu"
+                className="text-blue-100 hover:bg-white/10 hover:text-white"
+              >
                 <X />
               </Button>
             </div>
             {sidebar}
           </div>
           <button
-            className="flex-1 bg-slate-900/30"
+            className="flex-1 bg-slate-900/40"
             aria-label="Tutup menu"
             onClick={() => setBukaHp(false)}
           />
@@ -143,22 +184,79 @@ export function AppShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4">
-          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setBukaHp(true)} aria-label="Buka menu">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            onClick={() => setBukaHp(true)}
+            aria-label="Buka menu"
+          >
             <MenuIcon />
           </Button>
-          <h2 className="truncate text-sm font-medium text-slate-700">
-            {labelAktif(menu, pathname)}
-          </h2>
 
-          <div className="ml-auto flex items-center gap-3">
+          <div className="min-w-0">
+            <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base">
+              {labelAktif(menu, pathname)}
+            </h1>
+            <p className="truncate text-[11px] text-slate-500">{tanggal}</p>
+          </div>
+
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+            <div className="hidden items-center gap-2 text-[11px] text-slate-500 lg:flex">
+              <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
+                <Wifi className="size-3" /> Terhubung
+              </span>
+              <span className="angka font-mono tabular-nums text-slate-700">{jam || "--:--:--"}</span>
+            </div>
+
+            {/* notifikasi */}
+            <div className="relative">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Notifikasi"
+                onClick={() => setBukaNotif((v) => !v)}
+                className="relative"
+              >
+                <Bell />
+                {alert.length > 0 && (
+                  <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-red-600 text-[10px] font-semibold text-white">
+                    {alert.length > 9 ? "9+" : alert.length}
+                  </span>
+                )}
+              </Button>
+              {bukaNotif && (
+                <div className="absolute right-0 top-11 z-40 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                  <p className="px-2 py-1 text-xs font-semibold text-slate-500">Notifikasi</p>
+                  {alert.length === 0 ? (
+                    <p className="px-2 py-2 text-sm text-slate-500">Tidak ada peringatan.</p>
+                  ) : (
+                    <ul className="max-h-64 overflow-y-auto">
+                      {alert.slice(0, 8).map((a, idx) => (
+                        <li key={idx}>
+                          <Link
+                            href={a.href}
+                            onClick={() => setBukaNotif(false)}
+                            className="block rounded-md px-2 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                          >
+                            {a.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+
             {cabangList.length > 0 && (
               <form action={pilihCabangForm} className="hidden sm:block">
                 <select
                   name="cabang_id"
                   defaultValue={cabangAktif?.id}
                   onChange={(e) => e.currentTarget.form?.requestSubmit()}
-                  className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                  className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
                   aria-label="Cabang aktif"
                 >
                   {cabangList.map((c) => (
@@ -169,11 +267,15 @@ export function AppShell({
                 </select>
               </form>
             )}
-            <div className="hidden text-right sm:block">
-              <p className="text-xs font-medium text-slate-900">{nama}</p>
-              <p className="text-[11px] text-slate-500">{ROLE_LABEL[role]}</p>
+
+            <div className="hidden text-right md:block">
+              <p className="max-w-36 truncate text-xs font-medium text-slate-900">{nama}</p>
+              <Badge className="mt-0.5 bg-blue-50 text-[10px] text-blue-700 hover:bg-blue-50">
+                {ROLE_LABEL[role]}
+              </Badge>
             </div>
-            <Badge className="sm:hidden">{ROLE_LABEL[role]}</Badge>
+            <Badge className="bg-blue-50 text-blue-700 md:hidden">{ROLE_LABEL[role]}</Badge>
+
             <form action={logout}>
               <Button variant="ghost" size="icon" type="submit" aria-label="Keluar">
                 <LogOut />

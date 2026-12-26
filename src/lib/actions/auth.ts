@@ -12,7 +12,7 @@ export async function loginSebagai(uid: string) {
   const p = await repo().get<Profile>("profiles", uid);
   if (!p || !p.aktif) redirect("/login?error=akun");
   await cookieSesi(p.id);
-  redirect("/dasbor");
+  redirect("/admin");
 }
 
 /** Login email + password (mode lokal: password seed). */
@@ -24,14 +24,14 @@ export async function loginPassword(formData: FormData) {
     const sb = await supabaseServer();
     const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) redirect("/login?error=1");
-    redirect("/dasbor");
+    redirect("/admin");
   }
 
   const list = await repo().list<Profile>("profiles");
   const p = list.find((x) => (x.email ?? "").toLowerCase() === email);
   if (!p || !p.aktif || p.password !== password) redirect("/login?error=1");
   await cookieSesi(p.id);
-  redirect("/dasbor");
+  redirect("/admin");
 }
 
 export async function logout() {

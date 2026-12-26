@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --primary: oklch(0.546 0.245 262.881);
-  --background: oklch(0.995 0.002 247.839);
+  --primary: oklch(0.488 0.243 264.376);
+  --background: oklch(0.968 0.007 247.896);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -20,15 +20,15 @@
   --accent: oklch(0.951 0.026 236.824);
   --accent-foreground: oklch(0.424 0.199 265.638);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.918 0.008 247.896);
+  --input: oklch(0.918 0.008 247.896);
   --ring: oklch(0.623 0.214 259.815);
   --chart-1: oklch(0.623 0.214 259.815);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.546 0.245 262.881);
@@ -85,6 +85,13 @@
 
 body {
   font-family: var(--font-sans);
+}
+
+@layer utilities {
+  /* angka rupiah sejajar di kolom */
+  .angka {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 .dark {

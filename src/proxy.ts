@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const adaSesi = Boolean(request.cookies.get(COOKIE_SESI)?.value);
   if (!adaSesi && pathname !== "/login") return pindah(request, "/login");
-  if (adaSesi && pathname === "/login") return pindah(request, "/dasbor");
+  if (adaSesi && pathname === "/login") return pindah(request, "/admin");
   return NextResponse.next();
 }
 
@@ -41,7 +41,7 @@ async function proxySupabase(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   if (!user && pathname !== "/login") return pindah(request, "/login");
-  if (user && pathname === "/login") return pindah(request, "/dasbor");
+  if (user && pathname === "/login") return pindah(request, "/admin");
   return response;
 }
 
