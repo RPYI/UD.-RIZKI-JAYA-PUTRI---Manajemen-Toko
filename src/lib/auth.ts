@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { dataMode, repo } from "@/lib/data";
+import { supabaseServer } from "@/lib/supabase/server";
 import { canAccess } from "@/lib/rbac";
 import type { Cabang, Profile } from "@/lib/types";
 
@@ -17,11 +18,18 @@ function maxAge() {
 /**
  * Profil yang sedang login.
  * Mode local: cookie ts_uid berisi id profile (tanpa password).
- * Mode supabase: belum aktif, menyusul di tahap migrasi (Supabase Auth + @supabase/ssr).
+ * Mode supabase: user dari Supabase Auth, profil diambil dari tabel profiles (id = auth user id).
  */
 export async function getProfile(): Promise<Profile | null> {
   if (dataMode() === "supabase") {
-    throw new Error("Auth mode supabase belum diaktifkan di tahap ini");
+    const sb = await supabaseServer();
+    const {
+      data: { user },
+    } = await sb.auth.getUser();
+    if (!user) return null;
+    const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    const p = data as Profile | null;
+    return p && p.aktif ? p : null;
   }
   const uid = (await cookies()).get(COOKIE_SESI)?.value;
   if (!uid) return null;
@@ -40,7 +48,7 @@ export async function requireProfile(): Promise<Profile> {
 export async function requireAccess(href: string): Promise<Profile> {
   const p = await requireProfile();
   if (!canAccess(p.role, href)) {
-    redirect(`/dasbor?ditolak=${encodeURIComponent(href)}`);
+    redirect(`/403?dari=${encodeURIComponent(href)}`);
   }
   return p;
 }

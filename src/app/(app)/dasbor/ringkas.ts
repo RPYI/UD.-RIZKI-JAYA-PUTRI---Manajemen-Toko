@@ -43,14 +43,30 @@ export async function ringkas() {
     penjualan.filter((p) => p.tanggal.startsWith(bulanIni)).map((p) => p.total),
   );
 
+  // omzet 7 hari terakhir untuk grafik dasbor
+  const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  const grafik = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const tgl = d.toISOString().slice(0, 10);
+    return {
+      tgl,
+      label: `${HARI[d.getDay()]} ${d.getDate()}`,
+      total: jumlah(
+        penjualan.filter((p) => p.tanggal.slice(0, 10) === tgl).map((p) => p.total),
+      ),
+    };
+  });
+
   return {
+    grafik,
     kartu: [
-      { label: "Omzet hari ini", nilai: rupiah(omzetHari) },
-      { label: "Omzet bulan ini", nilai: rupiah(omzetBulan) },
-      { label: "Total hutang supplier", nilai: rupiah(sisaHutang) },
-      { label: "Total piutang", nilai: rupiah(sisaPiutang) },
+      { label: "Omzet Hari Ini", nilai: rupiah(omzetHari) },
+      { label: "Omzet Bulan Ini", nilai: rupiah(omzetBulan) },
+      { label: "Total Hutang Supplier", nilai: rupiah(sisaHutang) },
+      { label: "Total Piutang Pelanggan", nilai: rupiah(sisaPiutang) },
       { label: "Produk aktif", nilai: String(produk.filter((p) => p.aktif).length) },
-      { label: "Stok menipis", nilai: String(menipis), catatan: "qty <= stok minimum" },
+      { label: "Stok Menipis", nilai: String(menipis), catatan: "qty <= stok minimum" },
       { label: "Transaksi penjualan", nilai: String(penjualan.length) },
       { label: "Pelanggan terdaftar", nilai: String(pelanggan.length) },
     ],

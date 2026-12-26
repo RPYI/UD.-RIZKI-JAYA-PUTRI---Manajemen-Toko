@@ -46,10 +46,17 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 2. Pasang env di langkah 2, lalu deploy.
 3. Cek `https://<domain>/api/health` -> harus `{"ok":true,"mode":"supabase",...}`.
 
-## 3b. Auth di mode supabase (belum dikerjakan)
+## 3b. Auth di mode supabase (sudah ditulis, belum diuji ke project nyata)
 
-Mode `supabase` saat ini belum punya alur login: `src/lib/auth.ts` masih khusus mode `local` dan akan melempar error kalau `DATA_MODE=supabase`.
-Saat migrasi: pasang `@supabase/ssr`, ganti `getProfile()` jadi `supabase.auth.getUser()` + query `profiles`, dan arahkan form `/login` ke `signInWithPassword`. RLS `profiles` sudah mengizinkan user baca barisnya sendiri.
+`DATA_MODE=supabase` memakai Supabase Auth email/password (tanpa tombol sign-up publik):
+
+- `src/lib/supabase/server.ts`: klien `@supabase/ssr` per-request yang bawa cookie sesi, jadi query `repo()` jalan sebagai user yang login dan RLS berlaku.
+- `src/proxy.ts`: refresh token Supabase + redirect ke `/login` kalau belum ada user.
+- `src/lib/auth.ts`: `getProfile()` ambil user dari `supabase.auth.getUser()` lalu baca `profiles` (id = auth user id). Profil nonaktif (`aktif=false`) ditolak.
+- `src/lib/actions/auth.ts`: `loginPassword` -> `signInWithPassword`, `logout` -> `signOut`. Tombol 5 akun demo otomatis hilang di mode supabase.
+- Uji yang sudah dilakukan: `/login` mode supabase tampil tanpa panel demo; `/dasbor` tanpa env Supabase memberi error jelas "NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY belum diisi". Alur login nyata belum diuji karena belum ada project Supabase.
+
+Saat migrasi: isi 5 user di Supabase Auth (Dashboard > Authentication > Users), lalu insert baris `profiles` dengan `id` = user id itu dan `role` sesuai.
 
 ## 4. Verifikasi RLS setelah live
 

@@ -32,9 +32,10 @@ Cek cepat: `GET /api/health` -> `{ok, mode, counts}`.
 - Sesi: cookie httpOnly `ts_uid` (12 jam, atur `LOCAL_SESSION_HOURS`). Cabang aktif: cookie `ts_cabang`.
 - `src/proxy.ts`: redirect ke `/login` kalau belum ada sesi (cek optimistis).
 - `src/app/(app)/layout.tsx`: shell admin (sidebar lipat + drawer mobile, topbar user/role/cabang).
-- Guard role: `requireAccess(href)` di tiap halaman; menu dari `menuFor(role)` di `src/lib/rbac.ts`.
+- Guard role: `requireAccess(href)` di tiap halaman; kalau role tidak berhak -> redirect `/403?dari=<path>` (halaman Akses Ditolak + tombol kembali ke dasbor). Menu dari `menuFor(role)` di `src/lib/rbac.ts`.
 - Halaman modul belum dibuat -> `src/app/(app)/[...slug]/page.tsx` (placeholder + guard).
-- Auth mode `supabase` belum aktif (menyusul saat migrasi, pakai Supabase Auth + @supabase/ssr).
+- Auth mode `supabase` sudah ada kodenya (`@supabase/ssr`): login `signInWithPassword`, refresh sesi di `src/proxy.ts`, `getProfile()` baca user + tabel `profiles`. Belum diuji ke project nyata; detail di `HANDOVER.md` bagian 3b.
+- Dasbor: kartu Omzet Hari Ini, Omzet Bulan Ini, Total Hutang Supplier, Total Piutang Pelanggan, Stok Menipis, dll + grafik batang omzet 7 hari dari tabel `penjualan`.
 
 UI primitif: shadcn/ui (components.json, style radix-nova, `src/components/ui/`) + Lucide icons.
 
