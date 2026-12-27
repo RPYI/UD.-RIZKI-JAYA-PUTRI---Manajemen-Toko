@@ -14,6 +14,8 @@ const TIPE: Record<string, string> = {
   penjualan: "Penjualan",
   retur_pembelian: "Retur pembelian",
   penyesuaian: "Penyesuaian",
+  transfer_keluar: "Transfer keluar",
+  transfer_masuk: "Transfer masuk",
 };
 
 export default async function RiwayatStokPage({

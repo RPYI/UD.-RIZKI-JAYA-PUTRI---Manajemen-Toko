@@ -11,7 +11,7 @@ Checklist memindahkan aplikasi dari mode `local` ke akun Supabase + Vercel milik
 ## 1. Supabase (akun klien)
 
 1. Buat project baru di dashboard Supabase klien. Catat region dan database password.
-2. Buka SQL Editor, jalankan satu file: `supabase/migrations/001_init_ud_rizki_jaya_putri.sql`
+2. Buka SQL Editor, jalankan satu file: `supabase/migrations/001_init_rizki_jaya_putri.sql`
    (isi: 24 tabel + index + view + RLS 47 policy untuk 5 role, siap dijalankan sekaligus).
 3. Authentication > Sign In / Providers: matikan "Allow new users to sign up" (tanpa public sign-up).
 4. Authentication > Users > Add user, buat 5 akun (email + password, centang auto confirm):
@@ -77,9 +77,10 @@ Login sebagai tiap role lalu cek:
 - Dasbor: `/admin` (5 KPI, ring target & margin, stok menipis, jatuh tempo)
 - Transaksi: `/admin/transactions/pos`, `/receivables-opening`, `/stock-opening`, `/stock-adjustments`
 - Biaya: `/admin/expenses` + `/new` + `/[id]/edit`
-- Gudang: `/admin/inventory` (posisi stok + kartu stok)
+- Gudang: `/admin/inventory` (posisi stok, kartu stok, transfer stok antar cabang)
 - Pembelian: `/admin/purchases`, `/admin/purchases/returns`, `/admin/payables`, `/admin/payables/opening`
 - Laporan: `/admin/reports/{sales,sold-items,stock-history,stock-position,rewards,profit-loss,receivables-aging,payments,payable-payments,daily-closing}`
 - Master: `/admin/master/{categories,expense-categories,suppliers,branches,products,customers}`
 - Pengaturan: `/admin/settings/{users,app,store}` (store: backup JSON, export CSV per tabel, import, reset seed)
 - Backup JSON berisi 24 tabel + key `pengaturan` (`toko`, `app`).
+- Data layer: `src/types/erp.ts`, `src/lib/rbac.ts` (+`canViewCost`, `canAccessRoute`, `defaultRouteForRole`), `src/lib/format.ts`, `src/lib/data/{contracts,operasi,seed}.ts`, `src/lib/data/local/{store,repository}.ts`, `src/lib/data/supabase/{client,repository}.ts`. Catatan: mode local menyimpan JSON di server (`.data/db.json`), bukan localStorage browser, karena halaman dirender di server; kontrak repo sama sehingga mode supabase tinggal ganti env.

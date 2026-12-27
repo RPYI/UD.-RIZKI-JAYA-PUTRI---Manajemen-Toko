@@ -166,3 +166,18 @@ export function isReadOnly(role: Role, href: string): boolean {
 export function homeFor(): string {
   return "/admin";
 }
+
+/** Role yang boleh melihat HPP / harga beli / margin (kasir & supervisor tidak). */
+export function canViewCost(role: Role): boolean {
+  return CAN_SEE_COST.includes(role);
+}
+
+/** Alias semantik untuk guard rute: apakah role boleh membuka path ini. */
+export function canAccessRoute(role: Role, href: string): boolean {
+  return canAccess(role, href);
+}
+
+/** Rute utama tiap role setelah login (dipakai halaman 403 & redirect). */
+export function defaultRouteForRole(role: Role): string {
+  return role === "kasir" ? "/admin/transactions/pos" : "/admin";
+}

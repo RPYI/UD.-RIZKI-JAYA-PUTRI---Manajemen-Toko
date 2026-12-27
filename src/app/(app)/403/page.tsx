@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { requireProfile } from "@/lib/auth";
-import { homeFor, ROLE_LABEL } from "@/lib/rbac";
+import { defaultRouteForRole, ROLE_LABEL } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,9 @@ export default async function AksesDitolakPage({
         .
       </p>
       <Button asChild className="mt-2">
-        <Link href={homeFor()}>Kembali ke Dasbor</Link>
+        <Link href={defaultRouteForRole(profile.role)}>
+          Kembali ke {profile.role === "kasir" ? "Kasir (POS)" : "Dasbor"}
+        </Link>
       </Button>
     </div>
   );

@@ -1,4 +1,4 @@
--- 001_init_ud_rizki_jaya_putri.sql
+-- 001_init_rizki_jaya_putri.sql
 -- Skema + RLS + view untuk UD. RIZKI JAYA PUTRI. Jalankan sekali di SQL Editor Supabase klien.
 -- Isi: (1) tabel & index, (2) RLS 5 role, (3) view kasir + seed awal.
 
@@ -85,7 +85,7 @@ create table if not exists kartu_stok (
   produk_id uuid not null references produk(id) on delete cascade,
   cabang_id uuid not null references cabang(id) on delete cascade,
   tanggal timestamptz not null default now(),
-  tipe text not null check (tipe in ('saldo_awal','pembelian','penjualan','retur_pembelian','penyesuaian')),
+  tipe text not null check (tipe in ('saldo_awal','pembelian','penjualan','retur_pembelian','penyesuaian','transfer_keluar','transfer_masuk')),
   qty numeric(14,2) not null, -- positif = masuk, negatif = keluar
   hpp numeric(14,2),
   keterangan text,

@@ -1,0 +1,9 @@
+✅ Struktur file sesuai spek v2 + transfer stok antar cabang
+
+- Types pindah ke src/types/erp.ts (src/lib/types.ts jadi shim)
+- Format helper baru: src/lib/format.ts (rupiah, tanggal, hariIni, nomorDokumen, buatSku)
+- rbac.ts: tambah canViewCost, canAccessRoute, defaultRouteForRole; halaman 403 pakai rute utama role
+- Data layer dipecah: local/store.ts + local/repository.ts, supabase/client.ts + repository.ts (shim di local.ts & supabase/index.ts), hapus crudStore.ts yang tak terpakai
+- Operasi baru transferStok + tipe kartu stok transfer_keluar/transfer_masuk + FormTransfer di /admin/inventory + label di laporan riwayat stok
+- Migrasi rename: supabase/migrations/001_init_rizki_jaya_putri.sql (+ check tipe kartu stok transfer)
+- README/HANDOVER disesuaikan path baru

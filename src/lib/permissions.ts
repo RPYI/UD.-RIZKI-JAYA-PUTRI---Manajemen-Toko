@@ -1,10 +1,7 @@
-import { CAN_SEE_COST, isReadOnly } from "./rbac";
-import type { Role } from "./types";
+import { canViewCost, isReadOnly } from "./rbac";
+import type { Role } from "@/lib/types";
 
-/** Role yang boleh melihat HPP / harga beli (kasir & supervisor tidak). */
-export function canViewCost(role: Role): boolean {
-  return CAN_SEE_COST.includes(role);
-}
+export { canViewCost };
 
 /** Role yang boleh tambah/ubah/hapus data master (readOnly di menu = tidak boleh). */
 export function canManageMaster(role: Role, href: string): boolean {

@@ -77,6 +77,14 @@ export interface InputPenyesuaian {
   items: { produk_id: string; qty_fisik: number }[];
 }
 
+export interface InputTransferStok {
+  tanggal: string;
+  dari_cabang_id: string;
+  ke_cabang_id: string;
+  keterangan?: string | null;
+  items: { produk_id: string; qty: number }[];
+}
+
 /** Operasi atomik stok, penjualan, hutang, piutang. */
 export interface OperasiData {
   buatPenjualan(input: InputPenjualan): Promise<{ id: string; nomor: string; total: number }>;
@@ -84,6 +92,7 @@ export interface OperasiData {
   returPembelian(input: InputRetur): Promise<{ id: string; nomor: string; total: number }>;
   saldoAwalStok(input: InputSaldoAwalStok): Promise<{ jumlah: number }>;
   sesuaikanStok(input: InputPenyesuaian): Promise<{ id: string; jumlah: number }>;
+  transferStok(input: InputTransferStok): Promise<{ jumlah: number }>;
   bayarHutang(input: { hutang_id: string; tanggal: string; jumlah: number; metode?: string | null; catatan?: string | null }): Promise<void>;
   bayarPiutang(input: { piutang_id: string; tanggal: string; jumlah: number; metode?: string | null; catatan?: string | null }): Promise<void>;
   saldoAwalHutang(input: { supplier_id: string; tanggal: string; jumlah: number; jatuh_tempo?: string | null; catatan?: string | null }): Promise<void>;

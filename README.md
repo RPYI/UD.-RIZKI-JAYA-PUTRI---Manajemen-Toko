@@ -20,10 +20,11 @@ Semua akses data lewat `repo()` di `src/lib/data/index.ts`:
 
 - `src/lib/data/contracts.ts` - kontrak `Repo` (`list`, `getById`, `create`, `update`, `remove`, `resetSeed`, operasi atomik)
 - `src/lib/data/operasi.ts` - logika operasi atomik (penjualan, pembelian, retur, saldo awal, penyesuaian, hutang/piutang, pembayaran)
-- `src/lib/data/local/` - adapter lokal: `local.ts` (JSON `.data/db.json` + seed), `crudStore.ts`
-- `src/lib/data/supabase/` - adapter Supabase (anon key, RLS aktif)
-- `src/lib/types.ts` - tipe tabel (snake_case, sama dengan kolom SQL)
-- `src/lib/rbac.ts` - 5 role + matriks menu (dipakai sidebar & guard rute)
+- `src/lib/data/local/` - `store.ts` (JSON `.data/db.json` + seed), `repository.ts` (repo), `crudStore.ts` (adapter CRUD)
+- `src/lib/data/supabase/` - `client.ts` (klien ber-cookie) + `repository.ts` (repo Supabase, RLS aktif)
+- `src/types/erp.ts` - tipe entitas (snake_case, sama dengan kolom SQL); `src/lib/types.ts` shim
+- `src/lib/format.ts` - `rupiah`, `tanggal`, `hariIni`, `nomorDokumen`, `buatSku`
+- `src/lib/rbac.ts` - 5 role, matriks menu, `canViewCost`, `canAccessRoute`, `defaultRouteForRole`
 - `src/lib/permissions.ts` - `canViewCost`, `canManageMaster`, `canManageExpenses`
 
 Cek cepat: `GET /api/health` -> `{ok, mode, counts}`.

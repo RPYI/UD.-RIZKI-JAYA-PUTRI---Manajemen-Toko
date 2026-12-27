@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { LaporanTabel } from "@/components/laporan-tabel";
+import { FormTransfer } from "@/components/form-transfer";
 import { requireAccess } from "@/lib/auth";
+import { isReadOnly } from "@/lib/rbac";
 import { repo } from "@/lib/data";
 import { rupiah } from "@/lib/utils";
 import type { Cabang, KartuStok, Produk } from "@/lib/types";
@@ -14,10 +16,13 @@ const LABEL_TIPE: Record<string, string> = {
   penjualan: "Penjualan",
   retur_pembelian: "Retur pembelian",
   penyesuaian: "Penyesuaian",
+  transfer_keluar: "Transfer keluar",
+  transfer_masuk: "Transfer masuk",
 };
 
 export default async function InventoryPage() {
-  await requireAccess("/admin/inventory");
+  const p = await requireAccess("/admin/inventory");
+  const ro = isReadOnly(p.role, "/admin/inventory");
   const r = repo();
   const [produk, cabang, stok, kartu] = await Promise.all([
     r.list<Produk>("produk"),
@@ -59,6 +64,13 @@ export default async function InventoryPage() {
           </div>
         }
       />
+
+      {!ro && (
+        <FormTransfer
+          produk={produk.map((x) => ({ id: x.id, kode: x.kode, nama: x.nama, hpp: x.hpp, harga_jual: x.harga_jual }))}
+          cabang={cabang.map((c) => ({ value: c.id, label: c.nama }))}
+        />
+      )}
 
       <LaporanTabel
         judul="Posisi Stok"

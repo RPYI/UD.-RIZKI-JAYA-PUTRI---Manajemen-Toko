@@ -9,6 +9,7 @@ export type JenisDokumen =
   | "retur"
   | "saldo-awal-stok"
   | "penyesuaian"
+  | "transfer"
   | "saldo-awal-hutang"
   | "saldo-awal-piutang"
   | "bayar-hutang"
@@ -21,6 +22,7 @@ const HREF: Record<JenisDokumen, string> = {
   retur: "/admin/purchases/returns",
   "saldo-awal-stok": "/admin/transactions/stock-opening",
   penyesuaian: "/admin/transactions/stock-adjustments",
+  transfer: "/admin/inventory",
   "saldo-awal-hutang": "/admin/payables/opening",
   "saldo-awal-piutang": "/admin/transactions/receivables-opening",
   "bayar-hutang": "/admin/payables",
@@ -39,6 +41,8 @@ export interface ItemMasuk {
 interface Payload {
   tanggal?: string;
   cabang_id?: string;
+  dari_cabang_id?: string;
+  ke_cabang_id?: string;
   supplier_id?: string | null;
   pelanggan_id?: string | null;
   kasir_id?: string | null;
@@ -164,6 +168,19 @@ export async function simpanDokumen(jenis: JenisDokumen, data: Payload) {
       });
       revalidatePath(HREF.penyesuaian);
       revalidatePath("/admin/inventory");
+      return { ok: true as const, ...hasil };
+    }
+    case "transfer": {
+      const items = wajibItems(data.items).map((i) => ({ produk_id: i.produk_id, qty: i.qty }));
+      if (!data.dari_cabang_id || !data.ke_cabang_id) throw new Error("Cabang asal dan tujuan wajib dipilih");
+      const hasil = await r.transferStok({
+        tanggal,
+        dari_cabang_id: data.dari_cabang_id,
+        ke_cabang_id: data.ke_cabang_id,
+        keterangan: data.keterangan ?? null,
+        items,
+      });
+      revalidatePath(HREF.transfer);
       return { ok: true as const, ...hasil };
     }
     case "saldo-awal-hutang": {

@@ -1,15 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { CrudStore, OperasiData } from "./contracts";
+import { nomorDokumen } from "@/lib/format";
 import type { Produk, Stok, TableName } from "@/lib/types";
 
 /** Bagian kecil dari CrudStore yang dibutuhkan operasi atomik. */
 type Crud = Pick<CrudStore, "list" | "create" | "update">;
 
 const hariIni = () => new Date().toLocaleDateString("en-CA");
-
-function nomorDokumen(prefix: string, tanggal: string, urut: number) {
-  return `${prefix}-${tanggal.replace(/-/g, "")}-${String(urut).padStart(4, "0")}`;
-}
 
 /**
  * Operasi atomik ditulis sekali di sini, lalu dipakai adapter local maupun
@@ -29,7 +26,14 @@ export function buatOperasi(c: Crud, upsertStok: (row: Stok) => Promise<void>): 
     produk_id: string;
     cabang_id: string;
     tanggal: string;
-    tipe: "saldo_awal" | "pembelian" | "penjualan" | "retur_pembelian" | "penyesuaian";
+    tipe:
+      | "saldo_awal"
+      | "pembelian"
+      | "penjualan"
+      | "retur_pembelian"
+      | "penyesuaian"
+      | "transfer_keluar"
+      | "transfer_masuk";
     qty: number;
     hpp?: number | null;
     keterangan?: string | null;
@@ -313,6 +317,44 @@ export function buatOperasi(c: Crud, upsertStok: (row: Stok) => Promise<void>): 
         });
       }
       return { id: kepala.id, jumlah: input.items.length };
+    },
+
+    async transferStok(input) {
+      if (!input.dari_cabang_id || !input.ke_cabang_id) throw new Error("Cabang asal dan tujuan wajib dipilih");
+      if (input.dari_cabang_id === input.ke_cabang_id) throw new Error("Cabang asal dan tujuan tidak boleh sama");
+      const tanggal = input.tanggal || hariIni();
+      const produk = await c.list<Produk>("produk");
+      for (const it of input.items) {
+        if (!it.qty || it.qty <= 0) throw new Error("Qty transfer harus lebih dari 0");
+        const asal = await stokSekarang(it.produk_id, input.dari_cabang_id);
+        if (asal < it.qty) throw new Error("Stok cabang asal tidak cukup untuk transfer");
+      }
+      for (const it of input.items) {
+        const hpp = produk.find((p) => p.id === it.produk_id)?.hpp ?? null;
+        const asal = await stokSekarang(it.produk_id, input.dari_cabang_id);
+        const tujuan = await stokSekarang(it.produk_id, input.ke_cabang_id);
+        await setStok(it.produk_id, input.dari_cabang_id, asal - it.qty);
+        await setStok(it.produk_id, input.ke_cabang_id, tujuan + it.qty);
+        await kartu({
+          produk_id: it.produk_id,
+          cabang_id: input.dari_cabang_id,
+          tanggal,
+          tipe: "transfer_keluar",
+          qty: -it.qty,
+          hpp,
+          keterangan: input.keterangan ?? "Transfer stok keluar",
+        });
+        await kartu({
+          produk_id: it.produk_id,
+          cabang_id: input.ke_cabang_id,
+          tanggal,
+          tipe: "transfer_masuk",
+          qty: it.qty,
+          hpp,
+          keterangan: input.keterangan ?? "Transfer stok masuk",
+        });
+      }
+      return { jumlah: input.items.length };
     },
 
     async bayarHutang(input) {
