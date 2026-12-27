@@ -4,6 +4,29 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ---------------------------------------------------------------------------
+   Token desain terpusat UD. RIZKI JAYA PUTRI (sumber tunggal warna & jarak).
+   Pakai kelas Tailwind turunan: bg-canvas, bg-surface, border-line, text-brand,
+   bg-brand-deep, bg-accent-strong, text-ok, text-warn, h-row.
+--------------------------------------------------------------------------- */
+:root {
+  --canvas: #f3f6fa;
+  --surface: #ffffff;
+  --line: #e2e8f0;
+  --brand: #1d4ed8;
+  --brand-deep: #0f4c81;
+  --brand-ink: #1e3a8a;
+  --accent-strong: #dc2626;
+  --accent-deeper: #b91c1c;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --ink: #0f172a;
+  --ink-muted: #64748b;
+  /* padding kartu 16-20px, tinggi baris tabel 44-48px */
+  --kartu: 1.25rem;
+  --row: 2.875rem;
+}
+
 :root {
   --primary: oklch(0.488 0.243 264.376);
   --background: oklch(0.968 0.007 247.896);
@@ -40,6 +63,18 @@
 }
 
 @theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-ink: var(--brand-ink);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-deeper: var(--accent-deeper);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --spacing-row: var(--row);
+  --spacing-kartu: var(--kartu);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
@@ -137,5 +172,42 @@ body {
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Cetak: nota POS & laporan. Elemen ber-class .area-cetak jadi satu-satunya isi kertas. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print,
+  .no-print * {
+    display: none !important;
+  }
+  body:has(.area-cetak) * {
+    visibility: hidden;
+  }
+  .area-cetak,
+  .area-cetak * {
+    visibility: visible;
+  }
+  .area-cetak {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  tr {
+    page-break-inside: avoid;
+  }
+  thead {
+    display: table-header-group;
   }
 }

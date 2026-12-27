@@ -92,10 +92,14 @@ export async function ringkas() {
     hutang.map((h) => Math.max(h.jumlah - (terbayarHutang.get(h.id) ?? 0), 0)),
   );
   const batasTempo = Date.now() + 7 * 86400000;
-  const hutangTempo = hutang.filter((h) => {
-    const sisa = h.jumlah - (terbayarHutang.get(h.id) ?? 0);
-    return sisa > 0 && h.jatuh_tempo && new Date(h.jatuh_tempo).getTime() <= batasTempo;
-  }).length;
+  const daftarTempo = hutang
+    .map((h) => ({ ...h, sisa: h.jumlah - (terbayarHutang.get(h.id) ?? 0) }))
+    .filter((h) => h.sisa > 0 && h.jatuh_tempo && new Date(h.jatuh_tempo).getTime() <= batasTempo)
+    .sort((a, b) => String(a.jatuh_tempo).localeCompare(String(b.jatuh_tempo)));
+  const hutangTempo = daftarTempo.length;
+  const namaSupplier = new Map(
+    (supplier as { id: string; nama: string }[]).map((s) => [s.id, s.nama]),
+  );
 
   const sisaPiutang =
     jumlah(piutang.map((p) => p.jumlah)) - jumlah(bayarPiutang.map((p) => p.jumlah));
@@ -165,6 +169,21 @@ export async function ringkas() {
       opname: opname.length,
       biayaBulan: totalBiayaBulan,
       alert: menipis.length + hutangTempo,
+    },
+    tabel: {
+      menipis: menipis.slice(0, 8).map((p) => ({
+        id: p.id,
+        kode: p.kode,
+        nama: p.nama,
+        qty: qtyStok.get(p.id) ?? 0,
+        min: p.stok_min,
+      })),
+      jatuhTempo: daftarTempo.slice(0, 8).map((h) => ({
+        id: h.id,
+        supplier: namaSupplier.get(h.supplier_id ?? "") ?? "-",
+        sisa: h.sisa,
+        jatuh_tempo: String(h.jatuh_tempo),
+      })),
     },
     cepat: {
       produkAktif: produk.filter((p) => p.aktif).length,

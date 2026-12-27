@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, Printer, Search, ShoppingCart, Trash2 } from "lucide-react";
 import { simpanDokumen } from "@/lib/actions/dokumen";
@@ -11,6 +11,7 @@ export interface ProdukPos {
   kode: string;
   nama: string;
   satuan: string;
+  kategori_id: string | null;
   harga_jual: number;
   hpp: number;
 }
@@ -47,11 +48,12 @@ interface Struk {
 }
 
 const rp = new Intl.NumberFormat("id-ID");
-const kelas = "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none";
+const kelas = "h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-slate-800 focus:outline-none";
 
 /** Layar kasir: cari produk, keranjang, diskon, bayar, cetak struk. */
 export function Pos({
   produk,
+  kategori,
   pelanggan,
   cabang,
   stok,
@@ -61,6 +63,7 @@ export function Pos({
   toko,
 }: {
   produk: ProdukPos[];
+  kategori: { id: string; nama: string }[];
   pelanggan: PelangganPos[];
   cabang: CabangPos[];
   stok: { produk_id: string; cabang_id: string; qty: number }[];
@@ -74,6 +77,7 @@ export function Pos({
   const cariRef = useRef<HTMLInputElement>(null);
   const [cabangId, setCabangId] = useState(cabangAwal);
   const [cari, setCari] = useState("");
+  const [kategoriId, setKategoriId] = useState("");
   const [baris, setBaris] = useState<Baris[]>([]);
   const [pelangganId, setPelangganId] = useState("");
   const [diskon, setDiskon] = useState("0");
@@ -90,11 +94,28 @@ export function Pos({
 
   const hasilCari = useMemo(() => {
     const q = cari.trim().toLowerCase();
-    const list = q
-      ? produk.filter((p) => p.kode.toLowerCase().includes(q) || p.nama.toLowerCase().includes(q))
-      : produk;
+    const list = produk.filter((p) => {
+      if (kategoriId && p.kategori_id !== kategoriId) return false;
+      if (!q) return true;
+      return p.kode.toLowerCase().includes(q) || p.nama.toLowerCase().includes(q);
+    });
     return list.slice(0, 8);
-  }, [cari, produk]);
+  }, [cari, produk, kategoriId]);
+
+  // pintasan: "/" atau F2 memfokuskan kolom cari/scan SKU
+  useEffect(() => {
+    function tekan(e: KeyboardEvent) {
+      const t = e.target as HTMLElement | null;
+      const sedangKetik = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+      if ((e.key === "/" && !sedangKetik) || e.key === "F2") {
+        e.preventDefault();
+        cariRef.current?.focus();
+        cariRef.current?.select();
+      }
+    }
+    window.addEventListener("keydown", tekan);
+    return () => window.removeEventListener("keydown", tekan);
+  }, []);
 
   const detail = baris.map((b) => {
     const p = produk.find((x) => x.id === b.produk_id)!;
@@ -185,7 +206,7 @@ export function Pos({
   return (
     <div className="grid gap-4 lg:grid-cols-5">
       <div className="space-y-3 lg:col-span-3">
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-sm">
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="space-y-1">
               <span className="text-[11px] font-medium text-slate-500">Cabang</span>
@@ -211,12 +232,45 @@ export function Pos({
                       tambah(hasilCari[0].id);
                     }
                   }}
-                  placeholder="Kode atau nama produk"
-                  className={kelas + " pl-9"}
+                  placeholder="Kode atau nama produk (/ atau F2)"
+                  aria-label="Cari atau scan SKU produk"
+                  className={kelas + " pl-9 focus-visible:ring-2 focus-visible:ring-brand/30"}
                 />
               </div>
             </label>
           </div>
+
+          {kategori.length > 0 && (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter kategori produk">
+              <button
+                onClick={() => setKategoriId("")}
+                aria-pressed={kategoriId === ""}
+                className={
+                  "rounded-full px-3 py-1 text-xs font-medium transition-colors " +
+                  (kategoriId === ""
+                    ? "bg-brand text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200")
+                }
+              >
+                Semua
+              </button>
+              {kategori.map((k) => (
+                <button
+                  key={k.id}
+                  onClick={() => setKategoriId(k.id)}
+                  aria-pressed={kategoriId === k.id}
+                  className={
+                    "rounded-full px-3 py-1 text-xs font-medium transition-colors " +
+                    (kategoriId === k.id
+                      ? "bg-brand text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200")
+                  }
+                >
+                  {k.nama}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="grid gap-2 sm:grid-cols-2">
             {hasilCari.map((p) => {
@@ -245,7 +299,10 @@ export function Pos({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+      </div>
+
+      <div className="space-y-3 lg:col-span-2">
+        <div className="rounded-xl border border-line bg-surface shadow-sm">
           <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">
             <ShoppingCart className="size-4" /> Keranjang ({baris.length})
           </div>
@@ -253,7 +310,7 @@ export function Pos({
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
-                  <th className="px-3 py-2 font-semibold">Produk</th>
+                  <th className="px-3 py-2.5 font-semibold">Produk</th>
                   <th className="w-32 px-3 py-2 font-semibold">Qty</th>
                   <th className="w-28 px-3 py-2 text-right font-semibold">Subtotal</th>
                   <th className="w-10 px-3 py-2" />
@@ -269,14 +326,14 @@ export function Pos({
                 )}
                 {detail.map((d) => (
                   <tr key={d.produk_id}>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2.5">
                       <span className="block text-sm font-medium text-slate-800">{d.produk.nama}</span>
                       <span className="block text-[11px] text-slate-500">
                         Rp {rp.format(d.produk.harga_jual)}
                         {lihatHpp ? " · HPP Rp " + rp.format(d.produk.hpp) : ""}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2.5">
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => ubahQty(d.produk_id, d.qty - 1)}
@@ -301,14 +358,14 @@ export function Pos({
                         </button>
                       </div>
                     </td>
-                    <td className="angka px-3 py-2 text-right font-medium tabular-nums text-slate-900">
+                    <td className="angka px-3 py-2.5 text-right font-medium tabular-nums text-slate-900">
                       Rp {rp.format(d.subtotal)}
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2.5">
                       <button
                         onClick={() => setBaris((s) => s.filter((x) => x.produk_id !== d.produk_id))}
                         aria-label="Hapus item"
-                        className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        className="inline-flex size-8 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-accent-strong"
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -319,10 +376,8 @@ export function Pos({
             </table>
           </div>
         </div>
-      </div>
 
-      <div className="space-y-3 lg:col-span-2">
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-sm">
           <label className="block space-y-1">
             <span className="text-[11px] font-medium text-slate-500">Pelanggan</span>
             <select value={pelangganId} onChange={(e) => setPelangganId(e.target.value)} className={kelas}>
@@ -414,7 +469,7 @@ export function Pos({
           <button
             onClick={bayarSekarang}
             disabled={pending}
-            className="h-11 w-full rounded-lg bg-red-600 text-sm font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-60"
+            className="h-11 w-full rounded-lg bg-accent-strong text-sm font-semibold text-white shadow-sm hover:bg-accent-deeper disabled:opacity-60"
           >
             {pending ? "Menyimpan..." : metode === "kredit" ? "Simpan Penjualan Tempo" : "Bayar & Cetak Struk"}
           </button>
@@ -422,8 +477,8 @@ export function Pos({
       </div>
 
       {struk && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 print:static print:block print:bg-white print:p-0">
-          <div className="w-full max-w-xs rounded-xl bg-white p-5 shadow-xl print:max-w-none print:shadow-none">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="area-cetak w-full max-w-xs rounded-xl bg-surface p-5 shadow-xl">
             <div className="text-center">
               <p className="text-sm font-bold text-slate-900">{toko.nama}</p>
               <p className="text-[11px] text-slate-500">{struk.cabang}</p>
@@ -479,7 +534,7 @@ export function Pos({
             </div>
             <p className="mt-3 text-center text-[11px] text-slate-500">{toko.footer || "Terima kasih sudah berbelanja"}</p>
 
-            <div className="mt-4 flex gap-2 print:hidden">
+            <div className="no-print mt-4 flex gap-2">
               <button
                 onClick={() => window.print()}
                 className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-700 text-xs font-semibold text-white hover:bg-blue-800"

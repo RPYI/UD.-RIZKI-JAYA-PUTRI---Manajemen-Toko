@@ -40,11 +40,18 @@ const IKON: Record<string, React.ComponentType<{ className?: string }>> = {
   Pengaturan: Settings,
 };
 
-function labelAktif(menu: MenuGroup[], pathname: string) {
+const KELOMPOK_GRADASI = "bg-linear-to-b from-brand via-brand-deep to-brand-ink";
+
+/** Cari grup + label menu untuk path aktif; dipakai untuk breadcrumb dan judul topbar. */
+function jejakMenu(menu: MenuGroup[], pathname: string) {
   for (const g of menu) {
-    for (const i of g.items) if (pathname === i.href) return i.label;
+    for (const i of g.items) {
+      if (pathname === i.href || pathname.startsWith(i.href + "/")) {
+        return { grup: g.label, label: i.label };
+      }
+    }
   }
-  return "UD. RIZKI JAYA PUTRI";
+  return { grup: "", label: "UD. RIZKI JAYA PUTRI" };
 }
 
 export function AppShell({
@@ -55,6 +62,7 @@ export function AppShell({
   cabangAktif,
   alert,
   tanggal,
+  mode,
   children,
 }: {
   nama: string;
@@ -64,6 +72,7 @@ export function AppShell({
   cabangAktif: Cabang | null;
   alert: AlertItem[];
   tanggal: string;
+  mode: "local" | "supabase";
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -71,6 +80,7 @@ export function AppShell({
   const [bukaHp, setBukaHp] = useState(false);
   const [bukaNotif, setBukaNotif] = useState(false);
   const [jam, setJam] = useState("");
+  const jejak = jejakMenu(menu, pathname);
 
   useEffect(() => {
     const tick = () =>
@@ -86,27 +96,40 @@ export function AppShell({
     return () => clearInterval(id);
   }, []);
 
+  // Esc menutup drawer / notifikasi
+  useEffect(() => {
+    function tekan(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setBukaHp(false);
+        setBukaNotif(false);
+      }
+    }
+    window.addEventListener("keydown", tekan);
+    return () => window.removeEventListener("keydown", tekan);
+  }, []);
+
   const sidebar = (
-    <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
+    <nav aria-label="Menu utama" className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-4">
       {menu.map((g) => {
         const Ikon = IKON[g.label] ?? Database;
         return (
-          <div key={g.label} className="space-y-1">
+          <div key={g.label} className="space-y-0.5">
             {!lipat && (
-              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-blue-100">
-                {g.label}
+              <p className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-blue-100/80">
+                <Ikon className="size-3" /> {g.label}
               </p>
             )}
             {g.items.map((i) => {
-              const aktif = pathname === i.href;
+              const aktif = pathname === i.href || pathname.startsWith(i.href + "/");
               return (
                 <Link
                   key={i.href}
                   href={i.href}
                   onClick={() => setBukaHp(false)}
-                  title={i.label}
+                  aria-current={aktif ? "page" : undefined}
                   className={cn(
-                    "relative flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors",
+                    "group relative flex min-h-9 items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
                     aktif
                       ? "bg-white/15 font-medium text-white shadow-sm"
                       : "text-blue-100/85 hover:bg-white/10 hover:text-white",
@@ -114,10 +137,15 @@ export function AppShell({
                   )}
                 >
                   {aktif && (
-                    <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-red-500" />
+                    <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-accent-strong" />
                   )}
                   <Ikon className="size-4 shrink-0" />
                   {!lipat && <span className="truncate">{i.label}</span>}
+                  {lipat && (
+                    <span className="pointer-events-none absolute left-full z-50 ml-2 hidden whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white shadow-lg group-hover:block">
+                      {i.label}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -127,43 +155,54 @@ export function AppShell({
     </nav>
   );
 
+  const kepalaSidebar = (
+    <div className="flex h-16 items-center justify-between gap-2 px-3">
+      <Link href="/admin" className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+          <Store className="size-4" />
+        </span>
+        {!lipat && (
+          <span className="truncate text-[13px] font-semibold tracking-tight text-white">
+            UD. RIZKI JAYA PUTRI
+          </span>
+        )}
+      </Link>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => setLipat((v) => !v)}
+        aria-label={lipat ? "Lebarkan sidebar" : "Lipat sidebar"}
+        aria-pressed={lipat}
+        className="hidden text-blue-100 hover:bg-white/10 hover:text-white md:inline-flex"
+      >
+        {lipat ? <ChevronRight /> : <ChevronLeft />}
+      </Button>
+    </div>
+  );
+
   return (
-    <div className="flex min-h-screen bg-slate-100">
+    <div className="flex min-h-screen bg-canvas text-ink">
       {/* sidebar desktop */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col bg-linear-to-b from-blue-700 via-blue-800 to-indigo-950 md:flex",
+          "no-print sticky top-0 hidden h-screen shrink-0 flex-col transition-[width] duration-200 md:flex",
+          KELOMPOK_GRADASI,
           lipat ? "w-16" : "w-64",
         )}
       >
-        <div className="flex h-16 items-center justify-between gap-2 px-3">
-          <Link href="/admin" className="flex min-w-0 items-center gap-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
-              <Store className="size-4" />
-            </span>
-            {!lipat && (
-              <span className="truncate font-semibold tracking-tight text-white">UD. RIZKI JAYA PUTRI</span>
-            )}
-          </Link>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setLipat((v) => !v)}
-            aria-label={lipat ? "Lebarkan sidebar" : "Lipat sidebar"}
-            className="text-blue-100 hover:bg-white/10 hover:text-white"
-          >
-            {lipat ? <ChevronRight /> : <ChevronLeft />}
-          </Button>
-        </div>
+        {kepalaSidebar}
         {sidebar}
+        <p className="px-3 pb-3 text-[10px] text-blue-200/70">
+          {lipat ? "v1" : "Panel internal - v1"}
+        </p>
       </aside>
 
       {/* drawer mobile */}
       {bukaHp && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
-          <div className="flex w-64 flex-col bg-linear-to-b from-blue-700 via-blue-800 to-indigo-950 shadow-xl">
+        <div className="no-print fixed inset-0 z-40 flex md:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+          <div className={cn("flex w-64 flex-col shadow-xl", KELOMPOK_GRADASI)}>
             <div className="flex h-16 items-center justify-between px-3">
-              <span className="font-semibold text-white">UD. RIZKI JAYA PUTRI</span>
+              <span className="truncate text-[13px] font-semibold text-white">UD. RIZKI JAYA PUTRI</span>
               <Button
                 variant="ghost"
                 size="icon"
@@ -185,7 +224,7 @@ export function AppShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur">
           <Button
             variant="ghost"
             size="icon"
@@ -197,17 +236,38 @@ export function AppShell({
           </Button>
 
           <div className="min-w-0">
-            <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base">
-              {labelAktif(menu, pathname)}
-            </h1>
-            <p className="truncate text-[11px] text-slate-500">{tanggal}</p>
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-ink-muted">
+              <Link href="/admin" className="hover:text-brand">
+                Beranda
+              </Link>
+              {jejak.grup && (
+                <>
+                  <span aria-hidden>/</span>
+                  <span>{jejak.grup}</span>
+                </>
+              )}
+              {jejak.grup && (
+                <>
+                  <span aria-hidden>/</span>
+                  <span className="truncate font-medium text-slate-700">{jejak.label}</span>
+                </>
+              )}
+            </nav>
+            <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base">{jejak.label}</h1>
           </div>
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-            <div className="hidden items-center gap-2 text-[11px] text-slate-500 lg:flex">
-              <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
-                <Wifi className="size-3" /> Terhubung
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
+            <div className="hidden items-center gap-2 text-[11px] text-ink-muted lg:flex">
+              <span
+                className={cn(
+                  "flex items-center gap-1 rounded-full px-2 py-0.5 font-medium",
+                  mode === "local" ? "bg-emerald-50 text-ok" : "bg-blue-50 text-brand",
+                )}
+                title={mode === "local" ? "Data tersimpan di server lokal (.data/db.json)" : "Data di Supabase"}
+              >
+                <Wifi className="size-3" /> {mode === "local" ? "LOCAL" : "SUPABASE"}
               </span>
+              <span className="hidden xl:inline">{tanggal}</span>
               <span className="angka font-mono tabular-nums text-slate-700">{jam || "--:--:--"}</span>
             </div>
 
@@ -216,22 +276,23 @@ export function AppShell({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Notifikasi"
+                aria-label={"Notifikasi" + (alert.length ? " (" + alert.length + ")" : "")}
+                aria-expanded={bukaNotif}
                 onClick={() => setBukaNotif((v) => !v)}
                 className="relative"
               >
                 <Bell />
                 {alert.length > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-red-600 text-[10px] font-semibold text-white">
+                  <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-accent-strong text-[10px] font-semibold text-white">
                     {alert.length > 9 ? "9+" : alert.length}
                   </span>
                 )}
               </Button>
               {bukaNotif && (
-                <div className="absolute right-0 top-11 z-40 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-                  <p className="px-2 py-1 text-xs font-semibold text-slate-500">Notifikasi</p>
+                <div className="absolute right-0 top-11 z-40 w-72 rounded-xl border border-line bg-surface p-2 shadow-lg">
+                  <p className="px-2 py-1 text-xs font-semibold text-ink-muted">Notifikasi</p>
                   {alert.length === 0 ? (
-                    <p className="px-2 py-2 text-sm text-slate-500">Tidak ada peringatan.</p>
+                    <p className="px-2 py-2 text-sm text-ink-muted">Tidak ada peringatan.</p>
                   ) : (
                     <ul className="max-h-64 overflow-y-auto">
                       {alert.slice(0, 8).map((a, idx) => (
@@ -257,7 +318,7 @@ export function AppShell({
                   name="cabang_id"
                   defaultValue={cabangAktif?.id}
                   onChange={(e) => e.currentTarget.form?.requestSubmit()}
-                  className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                  className="h-9 rounded-lg border border-line bg-slate-50 px-2.5 text-xs font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                   aria-label="Cabang aktif"
                 >
                   {cabangList.map((c) => (
@@ -271,11 +332,11 @@ export function AppShell({
 
             <div className="hidden text-right md:block">
               <p className="max-w-36 truncate text-xs font-medium text-slate-900">{nama}</p>
-              <Badge className="mt-0.5 bg-blue-50 text-[10px] text-blue-700 hover:bg-blue-50">
+              <Badge className="mt-0.5 bg-blue-50 text-[10px] text-brand hover:bg-blue-50">
                 {ROLE_LABEL[role]}
               </Badge>
             </div>
-            <Badge className="bg-blue-50 text-blue-700 md:hidden">{ROLE_LABEL[role]}</Badge>
+            <Badge className="bg-blue-50 text-brand md:hidden">{ROLE_LABEL[role]}</Badge>
 
             <form action={logout}>
               <Button variant="ghost" size="icon" type="submit" aria-label="Keluar">

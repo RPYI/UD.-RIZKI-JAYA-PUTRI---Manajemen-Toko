@@ -2,6 +2,7 @@ import { AppShell } from "@/components/app-shell";
 import { ambilAlert } from "@/lib/alert";
 import { cabangList, getCabangAktif, requireProfile } from "@/lib/auth";
 import { menuFor } from "@/lib/rbac";
+import { dataMode } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       cabangAktif={aktif}
       alert={alert}
       tanggal={tanggal}
+      mode={dataMode()}
     >
       {children}
     </AppShell>

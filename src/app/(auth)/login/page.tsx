@@ -1,11 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { LogIn, Store } from "lucide-react";
+import { Store } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { LoginForm } from "@/components/login-form";
 import { loginPassword, loginSebagai } from "@/lib/actions/auth";
 import { COOKIE_SESI } from "@/lib/auth";
 import { dataMode, repo } from "@/lib/data";
@@ -27,12 +26,12 @@ export default async function LoginPage({
   const demo = akun.filter((a) => a.aktif);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
+    <main className="flex min-h-screen items-center justify-center bg-canvas p-4">
       <div className="w-full max-w-4xl space-y-4">
-        <Card className="overflow-hidden border-slate-200 p-0 shadow-lg shadow-slate-200/60">
+        <Card className="overflow-hidden border-line p-0 shadow-lg shadow-slate-200/60">
           <div className="grid md:grid-cols-2">
             {/* panel kiri: biru gradasi + form */}
-            <div className="bg-linear-to-br from-blue-700 via-blue-800 to-indigo-950 p-7 text-white sm:p-9">
+            <div className="bg-linear-to-br from-brand via-brand-deep to-brand-ink p-7 text-white sm:p-9">
               <p className="text-xs font-medium uppercase tracking-widest text-blue-200">
                 Panel Internal
               </p>
@@ -54,45 +53,13 @@ export default async function LoginPage({
                 </p>
               )}
 
-              <form action={loginPassword} className="mt-6 space-y-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-blue-50">
-                    Email
-                  </Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="nama@rizkijayaputri.id"
-                    required
-                    className="border-white/20 bg-white/10 text-white placeholder:text-blue-200/70 focus-visible:ring-white/50"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="password" className="text-blue-50">
-                    Password
-                  </Label>
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    required
-                    className="border-white/20 bg-white/10 text-white focus-visible:ring-white/50"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-red-600 text-sm font-medium text-white shadow-sm transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-                >
-                  <LogIn className="size-4" /> Masuk
-                </button>
-                <div className="flex items-center justify-between text-xs text-blue-100">
-                  <Link href="/login?lupa=1" className="underline underline-offset-2 hover:text-white">
-                    Lupa password?
-                  </Link>
-                  <span className="font-mono">mode: {mode}</span>
-                </div>
-              </form>
+              <LoginForm aksi={loginPassword} />
+              <div className="mt-3 flex items-center justify-between text-xs text-blue-100">
+                <Link href="/login?lupa=1" className="underline underline-offset-2 hover:text-white">
+                  Lupa password?
+                </Link>
+                <span className="font-mono uppercase">mode: {mode}</span>
+              </div>
             </div>
 
             {/* panel kanan: branding + ilustrasi */}
@@ -145,16 +112,16 @@ export default async function LoginPage({
 
         {demo.length > 0 && (
           <Card className="border-slate-200 shadow-sm">
-            <CardHeader>
+            <CardHeader className="pb-2">
               <CardTitle className="text-sm">Quick Demo Login (5 Role)</CardTitle>
               <CardDescription>Mode lokal. Password semua akun demo: demo123</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <CardContent className="grid gap-2 p-4 pt-0 sm:grid-cols-2 lg:grid-cols-5">
               {demo.map((a) => (
                 <form key={a.id} action={loginSebagai.bind(null, a.id)}>
                   <button
                     type="submit"
-                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm transition-colors hover:border-blue-300 hover:bg-blue-50"
+                    className="flex h-full w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-left text-sm transition-colors hover:border-brand/40 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-slate-800">{a.nama}</span>

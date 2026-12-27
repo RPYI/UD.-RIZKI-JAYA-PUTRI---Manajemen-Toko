@@ -1,9 +1,10 @@
-✅ Struktur file sesuai spek v2 + transfer stok antar cabang
+✅ Perapihan total UI/UX: token desain, shell, login, CRUD, POS, dashboard, print
 
-- Types pindah ke src/types/erp.ts (src/lib/types.ts jadi shim)
-- Format helper baru: src/lib/format.ts (rupiah, tanggal, hariIni, nomorDokumen, buatSku)
-- rbac.ts: tambah canViewCost, canAccessRoute, defaultRouteForRole; halaman 403 pakai rute utama role
-- Data layer dipecah: local/store.ts + local/repository.ts, supabase/client.ts + repository.ts (shim di local.ts & supabase/index.ts), hapus crudStore.ts yang tak terpakai
-- Operasi baru transferStok + tipe kartu stok transfer_keluar/transfer_masuk + FormTransfer di /admin/inventory + label di laporan riwayat stok
-- Migrasi rename: supabase/migrations/001_init_rizki_jaya_putri.sql (+ check tipe kartu stok transfer)
-- README/HANDOVER disesuaikan path baru
+- Token terpusat di globals.css (canvas, surface, line, brand, accent, ok, warn, spacing row/kartu) + @theme Tailwind v4
+- Print stylesheet: .area-cetak + .no-print, sticky thead, page-break aman
+- Shell: breadcrumb dinamis, badge mode LOCAL/SUPABASE, tooltip sidebar lipat, aria-current, Esc tutup drawer/notif
+- Login: komponen LoginForm (toggle lihat password), panel demo 5 kolom ringkas
+- CrudManager: sticky header, baris 46px, reset filter, empty state beraksi, skeleton, pintasan "/", input Rupiah auto-format, teks bantuan, export Excel (xlsx)
+- POS: 2 kolom (katalog + filter kategori kiri, keranjang + pembayaran kanan), pintasan "/" dan F2, struk area-cetak
+- Dasbor: ring margin disembunyikan untuk kasir/supervisor, tabel stok menipis + hutang jatuh tempo
+- Laporan: area-cetak, thead sticky, filter bar pakai tombol Reset

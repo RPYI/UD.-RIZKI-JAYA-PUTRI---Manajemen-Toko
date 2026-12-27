@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Download, Pencil, Plus, Printer, Search, Trash2, X } from "lucide-react";
 import { hapusBanyak, hapusRow, simpanRow } from "@/lib/actions/crud";
@@ -19,7 +19,33 @@ export interface Field {
   jenis: "text" | "number" | "textarea" | "select" | "checkbox" | "date";
   wajib?: boolean;
   opsi?: { value: string; label: string }[];
+  /** teks bantuan kecil di bawah input */
+  bantuan?: string;
 }
+
+/** Field nominal rupiah: format ribuan otomatis, nilai mentah dikirim lewat input hidden. */
+function InputRupiah({ id, name, nilai, wajib }: { id: string; name: string; nilai: string; wajib?: boolean }) {
+  const [teks, setTeks] = useState(() => (nilai ? new Intl.NumberFormat("id-ID").format(Number(nilai) || 0) : ""));
+  const mentah = teks.replace(/[^0-9]/g, "");
+  return (
+    <>
+      <div className="relative">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-ink-muted">Rp</span>
+        <input
+          id={id}
+          inputMode="numeric"
+          value={teks}
+          onChange={(e) => setTeks(e.target.value.replace(/[^0-9]/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, "."))}
+          required={wajib}
+          className="angka h-9 w-full rounded-lg border border-line pl-8 pr-3 text-right text-sm tabular-nums focus:border-brand focus:outline-none"
+        />
+      </div>
+      <input type="hidden" name={name} value={mentah} />
+    </>
+  );
+}
+
+const POLA_RUPIAH = /(harga|hpp|nominal|jumlah|tarif|saldo|biaya|target|diskon|modal|limit)/i;
 
 export interface Filter {
   key: string;
@@ -67,6 +93,30 @@ export function CrudManager({
   const [modal, setModal] = useState<Baris | null>(null);
   const [konfirmasi, setKonfirmasi] = useState<string[] | null>(null);
   const [pending, start] = useTransition();
+  const cariRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    function tekan(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setKonfirmasi(null);
+        if (!pending) setModal(null);
+      }
+    }
+    function pintas(e: KeyboardEvent) {
+      const t = e.target as HTMLElement | null;
+      const sedangKetik = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+      if (e.key === "/" && !sedangKetik) {
+        e.preventDefault();
+        cariRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", tekan);
+    window.addEventListener("keydown", pintas);
+    return () => {
+      window.removeEventListener("keydown", tekan);
+      window.removeEventListener("keydown", pintas);
+    };
+  }, [pending]);
 
   const hasil = useMemo(() => {
     const q = cari.trim().toLowerCase();
@@ -110,20 +160,24 @@ export function CrudManager({
     });
   }
 
-  function exportCsv() {
-    const kepala = kolom.map((k) => '"' + k.label.replace(/"/g, '""') + '"').join(",");
-    const isi = hasil.map((r) =>
-      kolom
-        .map((k) => '"' + teks(r[k.key]).replace(/"/g, '""') + '"')
-        .join(","),
-    );
-    const blob = new Blob([[kepala, ...isi].join("\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = table + ".csv";
-    a.click();
-    URL.revokeObjectURL(url);
+  const filterAktif = cari.trim() !== "" || Object.values(nilaiFilter).some((v) => v !== "");
+  function resetFilter() {
+    setCari("");
+    setNilaiFilter({});
+    setHalaman(1);
+  }
+
+  async function exportExcel() {
+    const XLSX = await import("xlsx");
+    const data = hasil.map((r) => {
+      const o: Record<string, string> = {};
+      for (const k of kolom) o[k.label] = teks(r[k.key]);
+      return o;
+    });
+    const ws = XLSX.utils.json_to_sheet(data, { header: kolom.map((k) => k.label) });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, table.slice(0, 28) || "Data");
+    XLSX.writeFile(wb, table + ".xlsx");
   }
 
   function simpan(fd: FormData) {
@@ -162,19 +216,20 @@ export function CrudManager({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="rounded-xl border border-line bg-surface shadow-sm">
       {/* toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-3">
+      <div className="no-print flex flex-wrap items-center gap-2 border-b border-line p-3">
         <div className="relative min-w-48 flex-1">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
           <input
+            ref={cariRef}
             value={cari}
             onChange={(e) => {
               setCari(e.target.value);
               setHalaman(1);
             }}
-            placeholder="Cari data..."
-            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-sm text-slate-700 focus:border-blue-400 focus:bg-white focus:outline-none"
+            placeholder="Cari data... (tekan / untuk fokus)"
+            className="h-9 w-full rounded-lg border border-line bg-slate-50 pl-8 pr-3 text-sm text-slate-700 focus:border-brand focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
           />
         </div>
 
@@ -216,12 +271,21 @@ export function CrudManager({
           );
         })}
 
+        {filterAktif && (
+          <button
+            onClick={resetFilter}
+            className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-brand hover:bg-blue-50"
+          >
+            <X className="size-3.5" /> Reset filter
+          </button>
+        )}
+
         <div className="ml-auto flex items-center gap-2">
           <button
-            onClick={exportCsv}
+            onClick={exportExcel}
             className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
-            <Download className="size-3.5" /> Export CSV
+            <Download className="size-3.5" /> Export Excel
           </button>
           <button
             onClick={() => window.print()}
@@ -232,7 +296,7 @@ export function CrudManager({
           {!readOnly && (
             <button
               onClick={() => setModal({ ...defaults })}
-              className="flex h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-red-700"
+              className="flex h-9 items-center gap-1.5 rounded-lg bg-accent-strong px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-accent-deeper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong/40"
             >
               <Plus className="size-4" /> Tambah
             </button>
@@ -245,9 +309,9 @@ export function CrudManager({
       )}
 
       {/* tabel */}
-      <div className="overflow-x-auto">
+      <div className="area-cetak max-h-[65vh] overflow-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+          <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted shadow-[inset_0_-1px_0_0_var(--color-line)]">
             <tr>
               {!readOnly && (
                 <th className="w-10 px-3 py-2.5">
@@ -261,18 +325,45 @@ export function CrudManager({
                 </th>
               )}
               {kolom.map((k) => (
-                <th key={k.key} className="px-3 py-2.5 font-semibold">
+                <th key={k.key} className="px-3 py-3 font-semibold">
                   {k.label}
                 </th>
               ))}
-              {!readOnly && <th className="px-3 py-2.5 text-right font-semibold">Aksi</th>}
+              {!readOnly && <th className="px-3 py-3 text-right font-semibold">Aksi</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
+            {pending && tampil.length > 0 && (
+              <tr>
+                <td colSpan={kolom.length + 2} className="px-3 py-2">
+                  <div className="h-1.5 w-full animate-pulse rounded bg-slate-200" />
+                </td>
+              </tr>
+            )}
             {tampil.length === 0 && (
               <tr>
-                <td colSpan={kolom.length + 2} className="px-3 py-8 text-center text-sm text-slate-500">
-                  Belum ada data.
+                <td colSpan={kolom.length + 2} className="px-3 py-10 text-center">
+                  <p className="text-sm font-medium text-slate-700">
+                    {filterAktif ? "Tidak ada data yang cocok dengan filter." : "Belum ada data."}
+                  </p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    {filterAktif
+                      ? "Coba ubah kata kunci atau reset filter."
+                      : "Tambahkan data pertama supaya tabel ini terisi."}
+                  </p>
+                  <div className="mt-3 flex justify-center gap-2">
+                    {filterAktif ? (
+                      <button onClick={resetFilter} className="h-9 rounded-lg border border-line px-3 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                        Reset filter
+                      </button>
+                    ) : (
+                      !readOnly && (
+                        <button onClick={() => setModal({ ...defaults })} className="h-9 rounded-lg bg-accent-strong px-3.5 text-xs font-semibold text-white hover:bg-accent-deeper">
+                          Tambah data pertama
+                        </button>
+                      )
+                    )}
+                  </div>
                 </td>
               </tr>
             )}
@@ -282,7 +373,7 @@ export function CrudManager({
               return (
                 <tr key={id} className={pilih ? "bg-blue-50/60" : "hover:bg-slate-50"}>
                   {!readOnly && (
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-3">
                       <input
                         type="checkbox"
                         checked={pilih}
@@ -296,7 +387,7 @@ export function CrudManager({
                     const v = r[k.key];
                     if (k.format === "rupiah") {
                       return (
-                        <td key={k.key} className="angka px-3 py-2.5 tabular-nums text-slate-800">
+                        <td key={k.key} className="angka px-3 py-3 text-right text-sm tabular-nums text-slate-800">
                           {typeof v === "number" ? rupiah(v) : teks(v)}
                         </td>
                       );
@@ -304,7 +395,7 @@ export function CrudManager({
                     if (k.format === "badge") {
                       const aktif = v === true || v === "aktif" || v === "Aktif";
                       return (
-                        <td key={k.key} className="px-3 py-2.5">
+                        <td key={k.key} className="px-3 py-3">
                           <span
                             className={
                               "inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium " +
@@ -318,13 +409,13 @@ export function CrudManager({
                     }
                     const t = labelMap[k.key]?.[String(v)] ?? teks(v);
                     return (
-                      <td key={k.key} className="max-w-64 truncate px-3 py-2.5 text-slate-700" title={t}>
+                      <td key={k.key} className="h-row max-w-64 truncate px-3 py-3 text-slate-700" title={t}>
                         {k.key === "nama" ? <span className="font-medium text-slate-900">{t}</span> : t}
                       </td>
                     );
                   })}
                   {!readOnly && (
-                    <td className="whitespace-nowrap px-3 py-2.5 text-right">
+                    <td className="whitespace-nowrap px-3 py-3 text-right">
                       <button
                         onClick={() => setModal(r)}
                         aria-label="Ubah"
@@ -349,7 +440,7 @@ export function CrudManager({
       </div>
 
       {/* footer: aksi massal + paginasi */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-3 text-xs text-slate-500">
+      <div className="no-print flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-ink-muted">
         <div className="flex items-center gap-3">
           <span>
             {hasil.length === 0
@@ -391,7 +482,7 @@ export function CrudManager({
 
       {/* dialog konfirmasi hapus */}
       {konfirmasi && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
             <h3 className="text-sm font-semibold text-slate-900">
               {konfirmasi.length === 1 ? "Hapus data ini?" : "Hapus " + konfirmasi.length + " data terpilih?"}
@@ -409,7 +500,7 @@ export function CrudManager({
               <button
                 onClick={jalankanHapus}
                 disabled={pending}
-                className="h-9 rounded-lg bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                className="h-9 rounded-lg bg-accent-strong px-4 text-xs font-semibold text-white hover:bg-accent-deeper disabled:opacity-60"
               >
                 {pending ? "Menghapus..." : "Hapus"}
               </button>
@@ -420,7 +511,7 @@ export function CrudManager({
 
       {/* modal form */}
       {modal !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
               <h3 className="text-sm font-semibold text-slate-900">
@@ -452,11 +543,12 @@ export function CrudManager({
                   );
                 }
                 const isi = v === null || v === undefined ? "" : String(v);
+                const rupiah = f.jenis === "number" && POLA_RUPIAH.test(f.key);
                 return (
                   <div key={f.key} className="space-y-1">
                     <label htmlFor={"f-" + f.key} className="text-xs font-medium text-slate-600">
                       {f.label}
-                      {f.wajib ? " *" : ""}
+                      {f.wajib ? <span className="text-accent-strong"> *</span> : ""}
                     </label>
                     {f.jenis === "textarea" ? (
                       <textarea
@@ -482,6 +574,8 @@ export function CrudManager({
                           </option>
                         ))}
                       </select>
+                    ) : rupiah ? (
+                      <InputRupiah id={"f-" + f.key} name={f.key} nilai={isi} wajib={f.wajib} />
                     ) : (
                       <input
                         id={"f-" + f.key}
@@ -489,9 +583,11 @@ export function CrudManager({
                         type={f.jenis === "number" ? "number" : f.jenis === "date" ? "date" : "text"}
                         defaultValue={isi}
                         required={f.wajib}
-                        className="h-9 w-full rounded-lg border border-slate-200 px-3 text-sm focus:border-blue-400 focus:outline-none"
+                        min={f.jenis === "number" ? 0 : undefined}
+                        className="h-9 w-full rounded-lg border border-line px-3 text-sm focus:border-brand focus:outline-none"
                       />
                     )}
+                    {f.bantuan && <p className="text-[11px] text-ink-muted">{f.bantuan}</p>}
                   </div>
                 );
               })}
@@ -506,7 +602,7 @@ export function CrudManager({
                 <button
                   type="submit"
                   disabled={pending}
-                  className="h-9 rounded-lg bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                  className="h-9 rounded-lg bg-accent-strong px-4 text-xs font-semibold text-white hover:bg-accent-deeper disabled:opacity-60"
                 >
                   {pending ? "Menyimpan..." : "Simpan"}
                 </button>

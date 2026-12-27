@@ -52,12 +52,12 @@ export function LaporanTabel({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="no-print flex flex-wrap items-center justify-between gap-2">
         {ringkasan && ringkasan.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {ringkasan.map((r) => (
-              <div key={r.label} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 shadow-sm">
-                <p className="text-[11px] text-slate-500">{r.label}</p>
+              <div key={r.label} className="rounded-lg border border-line bg-surface px-3 py-1.5 shadow-sm">
+                <p className="text-[11px] text-ink-muted">{r.label}</p>
                 <p className="angka text-sm font-semibold tabular-nums text-slate-900">{r.value}</p>
               </div>
             ))}
@@ -81,15 +81,15 @@ export function LaporanTabel({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="area-cetak max-h-[70vh] overflow-auto rounded-xl border border-line bg-surface shadow-sm">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+          <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted shadow-[inset_0_-1px_0_0_var(--color-line)]">
             <tr>
               {kolom.map((k) => (
                 <th
                   key={k.key}
                   className={
-                    "whitespace-nowrap px-3 py-2.5 font-semibold " +
+                    "whitespace-nowrap px-3 py-3 font-semibold " +
                     (k.align === "right" || k.format === "rupiah" || k.format === "angka" ? "text-right" : "")
                   }
                 >
@@ -101,18 +101,18 @@ export function LaporanTabel({
           <tbody className="divide-y divide-slate-100">
             {baris.length === 0 && (
               <tr>
-                <td colSpan={kolom.length} className="px-3 py-8 text-center text-sm text-slate-500">
+                <td colSpan={kolom.length} className="px-3 py-10 text-center text-sm text-slate-500">
                   Tidak ada data untuk filter ini.
                 </td>
               </tr>
             )}
             {baris.map((r, i) => (
-              <tr key={i} className="hover:bg-slate-50">
+              <tr key={i} className="h-row hover:bg-slate-50">
                 {kolom.map((k) => (
                   <td
                     key={k.key}
                     className={
-                      "px-3 py-2.5 " +
+                      "px-3 py-3 " +
                       (k.format === "rupiah" || k.format === "angka"
                         ? "angka whitespace-nowrap text-right tabular-nums "
                         : "text-slate-700 ") +
@@ -127,7 +127,10 @@ export function LaporanTabel({
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-slate-500">{baris.length} baris data</p>
+      <p className="no-print text-xs text-ink-muted">{baris.length} baris data</p>
+      <div className="hidden print:block">
+        <p className="mt-2 text-xs text-slate-500">{judul} - dicetak {new Date().toLocaleString("id-ID")}</p>
+      </div>
     </div>
   );
 }

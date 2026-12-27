@@ -3,15 +3,16 @@ import { Pos } from "@/components/pos";
 import { requireAccess, getCabangAktif } from "@/lib/auth";
 import { repo } from "@/lib/data";
 import { canViewCost } from "@/lib/permissions";
-import type { Cabang, Pelanggan, Produk, Stok } from "@/lib/types";
+import type { Cabang, KategoriProduk, Pelanggan, Produk, Stok } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function PosPage() {
   const p = await requireAccess("/admin/transactions/pos");
   const r = repo();
-  const [produk, pelanggan, cabang, stok, aktif] = await Promise.all([
+  const [produk, kategori, pelanggan, cabang, stok, aktif] = await Promise.all([
     r.list<Produk>("produk"),
+    r.list<KategoriProduk>("kategori_produk"),
     r.list<Pelanggan>("pelanggan"),
     r.list<Cabang>("cabang"),
     r.listStok(),
@@ -43,9 +44,11 @@ export default async function PosPage() {
             kode: x.kode,
             nama: x.nama,
             satuan: x.satuan,
+            kategori_id: x.kategori_id ?? null,
             harga_jual: Number(x.harga_jual) || 0,
             hpp: canViewCost(p.role) ? Number(x.hpp) || 0 : 0,
           }))}
+        kategori={kategori.map((k) => ({ id: k.id, nama: k.nama }))}
         pelanggan={pelanggan.map((x) => ({ id: x.id, nama: x.nama, poin: poin.get(x.id) ?? 0 }))}
         cabang={cabang.map((c) => ({ id: c.id, nama: c.nama }))}
         stok={(stok as Stok[]).map((s) => ({ produk_id: s.produk_id, cabang_id: s.cabang_id, qty: Number(s.qty) || 0 }))}
