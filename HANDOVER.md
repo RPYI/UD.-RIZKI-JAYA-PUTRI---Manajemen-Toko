@@ -11,10 +11,8 @@ Checklist memindahkan aplikasi dari mode `local` ke akun Supabase + Vercel milik
 ## 1. Supabase (akun klien)
 
 1. Buat project baru di dashboard Supabase klien. Catat region dan database password.
-2. Buka SQL Editor, jalankan tiga file berurutan:
-   - `supabase/migrations/0001_schema.sql`
-   - `supabase/migrations/0002_rls.sql`
-   - `supabase/migrations/0003_views_seed.sql`
+2. Buka SQL Editor, jalankan satu file: `supabase/migrations/001_init_toko_syad.sql`
+   (isi: 24 tabel + index + view + RLS 47 policy untuk 5 role, siap dijalankan sekaligus).
 3. Authentication > Sign In / Providers: matikan "Allow new users to sign up" (tanpa public sign-up).
 4. Authentication > Users > Add user, buat 5 akun (email + password, centang auto confirm):
    - owner, keuangan, gudang, kasir, supervisor
@@ -36,6 +34,7 @@ Isi di Project Settings > Environment Variables (Production + Preview):
 
 ```
 DATA_MODE=supabase
+NEXT_PUBLIC_DATA_MODE=supabase
 NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 ```
@@ -61,7 +60,7 @@ Saat migrasi: isi 5 user di Supabase Auth (Dashboard > Authentication > Users), 
 ## 4. Verifikasi RLS setelah live
 
 Login sebagai tiap role lalu cek:
-- kasir: tidak bisa buka `/laporan/laba-rugi`, tidak lihat HPP, tidak bisa tulis `produk`/`pembelian`.
+- kasir: ditolak (403) di `/admin/reports/profit-loss`, tidak lihat HPP, tidak bisa tulis `produk`/`pembelian`.
 - gudang: bisa CRUD produk/supplier/pembelian, tidak bisa buka biaya operasional.
 - keuangan: bisa biaya operasional, hutang, piutang, laporan; tidak bisa ubah produk.
 - owner: semua menu.
@@ -70,5 +69,17 @@ Login sebagai tiap role lalu cek:
 ## 5. Catatan teknis
 
 - Kolom `hpp` di tabel `produk` tidak bisa disembunyikan lewat RLS (RLS per baris, bukan per kolom). Penyembunyian HPP untuk kasir dilakukan di aplikasi + view `v_produk_kasir` (tanpa kolom hpp). Kalau perlu batas di DB juga: `revoke select on produk from authenticated;` lalu `grant select (id,kode,nama,kategori_id,satuan,harga_jual,stok_min,aktif) on produk to authenticated;` — tapi ini juga memotong gudang/owner, jadi lakukan hanya kalau memang mau.
-- Mode `supabase` memakai anon key + RLS. Sesi login (cookie) ditambahkan di Tahap 2 lewat `@supabase/ssr`.
+- Mode `supabase` memakai anon key + RLS dengan cookie sesi `@supabase/ssr` (lihat bagian 3b).
 - Migrasi bersifat idempoten (`create table if not exists`, `create or replace`), aman dijalankan ulang kecuali policy (`create policy` akan error kalau sudah ada; drop dulu atau pakai project baru).
+
+## 6. Peta modul (mode local, semua sudah berfungsi)
+
+- Dasbor: `/admin` (5 KPI, ring target & margin, stok menipis, jatuh tempo)
+- Transaksi: `/admin/transactions/pos`, `/receivables-opening`, `/stock-opening`, `/stock-adjustments`
+- Biaya: `/admin/expenses` + `/new` + `/[id]/edit`
+- Gudang: `/admin/inventory` (posisi stok + kartu stok)
+- Pembelian: `/admin/purchases`, `/admin/purchases/returns`, `/admin/payables`, `/admin/payables/opening`
+- Laporan: `/admin/reports/{sales,sold-items,stock-history,stock-position,rewards,profit-loss,receivables-aging,payments,payable-payments,daily-closing}`
+- Master: `/admin/master/{categories,expense-categories,suppliers,branches,products,customers}`
+- Pengaturan: `/admin/settings/{users,app,store}` (store: backup JSON, export CSV per tabel, import, reset seed)
+- Backup JSON berisi 24 tabel + key `pengaturan` (`toko`, `app`).

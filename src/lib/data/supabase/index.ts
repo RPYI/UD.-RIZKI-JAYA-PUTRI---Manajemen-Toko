@@ -2,7 +2,8 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseServer } from "@/lib/supabase/server";
-import type { Repo } from "./types";
+import type { OperasiData, Repo } from "../contracts";
+import { buatOperasi } from "../operasi";
 import type { Row, Stok, TableName } from "@/lib/types";
 
 /** Klien membawa cookie sesi user, jadi RLS berlaku sebagai user yang login. */
@@ -15,8 +16,12 @@ function unwrap<T>(res: { data: T; error: { message: string } | null }, ctx: str
   return res.data;
 }
 
-export const supabaseRepo: Repo = {
+const dasar: Omit<Repo, keyof OperasiData> = {
   mode: "supabase",
+
+  async getById<T = Row>(table: TableName, id: string) {
+    return this.get<T>(table, id);
+  },
 
   async list<T = Row>(table: TableName) {
     return unwrap(await (await db()).from(table).select("*"), `list ${table}`) as T[];
@@ -72,3 +77,7 @@ export const supabaseRepo: Repo = {
     if (res.error) throw new Error(`set pengaturan: ${res.error.message}`);
   },
 };
+
+const operasi = buatOperasi(dasar, (row) => dasar.upsertStok(row));
+
+export const supabaseRepo: Repo = { ...dasar, ...operasi };

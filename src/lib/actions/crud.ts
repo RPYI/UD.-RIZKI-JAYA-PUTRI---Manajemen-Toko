@@ -15,17 +15,17 @@ interface Cfg {
 
 /** Allowlist tabel yang boleh ditulis lewat UI + field yang diterima. */
 const AKSES: Record<string, Cfg> = {
-  kategori_produk: { href: "/master/kategori-produk", fields: ["nama"] },
-  kategori_biaya: { href: "/master/kategori-biaya", fields: ["nama"] },
-  supplier: { href: "/master/supplier", fields: ["nama", "kontak", "telepon", "alamat", "catatan"] },
-  cabang: { href: "/master/cabang", fields: ["kode", "nama", "alamat", "telepon", "aktif"], bool: ["aktif"] },
+  kategori_produk: { href: "/admin/master/categories", fields: ["nama"] },
+  kategori_biaya: { href: "/admin/master/expense-categories", fields: ["nama"] },
+  supplier: { href: "/admin/master/suppliers", fields: ["nama", "kontak", "telepon", "alamat", "catatan"] },
+  cabang: { href: "/admin/master/branches", fields: ["kode", "nama", "alamat", "telepon", "aktif"], bool: ["aktif"] },
   produk: {
-    href: "/master/produk",
+    href: "/admin/master/products",
     fields: ["kode", "nama", "kategori_id", "satuan", "hpp", "harga_jual", "stok_min", "aktif"],
     angka: ["hpp", "harga_jual", "stok_min"],
     bool: ["aktif"],
   },
-  pelanggan: { href: "/master/pelanggan", fields: ["nama", "telepon", "alamat", "catatan"] },
+  pelanggan: { href: "/admin/master/customers", fields: ["nama", "telepon", "alamat", "catatan"] },
   biaya_operasional: {
     href: "/admin/expenses",
     fields: ["tanggal", "kategori_biaya_id", "cabang_id", "jumlah", "keterangan"],

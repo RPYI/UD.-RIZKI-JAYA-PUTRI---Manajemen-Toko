@@ -14,6 +14,7 @@ import type { Row, TableName } from "@/lib/types";
 export const crudStore: CrudStore = {
   list: <T = Row>(table: TableName) => localRepo.list<T>(table),
   get: <T = Row>(table: TableName, id: string) => localRepo.get<T>(table, id),
+  getById: <T = Row>(table: TableName, id: string) => localRepo.getById<T>(table, id),
   create: <T = Row>(table: TableName, data: Record<string, unknown>) =>
     localRepo.create<T>(table, data),
   update: <T = Row>(table: TableName, id: string, patch: Record<string, unknown>) =>

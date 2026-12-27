@@ -4,7 +4,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { SEED } from "./seed";
-import type { Repo } from "./types";
+import type { OperasiData, Repo } from "./contracts";
+import { buatOperasi } from "./operasi";
 import type { Row, Stok, TableName } from "@/lib/types";
 
 type Db = Record<string, Record<string, unknown>[]>;
@@ -34,8 +35,12 @@ function rows(db: Db, table: string) {
   return db[table];
 }
 
-export const localRepo: Repo = {
+const dasar: Omit<Repo, keyof OperasiData> = {
   mode: "local",
+
+  async getById<T = Row>(table: TableName, id: string) {
+    return this.get<T>(table, id);
+  },
 
   async list<T = Row>(table: TableName) {
     const db = await load();
@@ -112,3 +117,7 @@ export const localRepo: Repo = {
     await save(db);
   },
 };
+
+const operasi = buatOperasi(dasar, (row) => dasar.upsertStok(row));
+
+export const localRepo: Repo = { ...dasar, ...operasi };
