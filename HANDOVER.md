@@ -1,4 +1,4 @@
-# HANDOVER - Toko Syad
+# HANDOVER - UD. RIZKI JAYA PUTRI
 
 Checklist memindahkan aplikasi dari mode `local` ke akun Supabase + Vercel milik klien.
 
@@ -11,7 +11,7 @@ Checklist memindahkan aplikasi dari mode `local` ke akun Supabase + Vercel milik
 ## 1. Supabase (akun klien)
 
 1. Buat project baru di dashboard Supabase klien. Catat region dan database password.
-2. Buka SQL Editor, jalankan satu file: `supabase/migrations/001_init_toko_syad.sql`
+2. Buka SQL Editor, jalankan satu file: `supabase/migrations/001_init_ud_rizki_jaya_putri.sql`
    (isi: 24 tabel + index + view + RLS 47 policy untuk 5 role, siap dijalankan sekaligus).
 3. Authentication > Sign In / Providers: matikan "Allow new users to sign up" (tanpa public sign-up).
 4. Authentication > Users > Add user, buat 5 akun (email + password, centang auto confirm):
@@ -19,11 +19,11 @@ Checklist memindahkan aplikasi dari mode `local` ke akun Supabase + Vercel milik
 5. Insert baris `profiles` untuk tiap user id (SQL Editor):
    ```sql
    insert into profiles (id, nama, email, role) values
-     ('<uuid-owner>',      'Owner Toko Syad', 'owner@tokosyad.id',      'owner'),
-     ('<uuid-keuangan>',   'Admin Keuangan',  'keuangan@tokosyad.id',   'keuangan'),
-     ('<uuid-gudang>',     'Admin Gudang',    'gudang@tokosyad.id',     'gudang'),
-     ('<uuid-kasir>',      'Kasir 1',         'kasir@tokosyad.id',      'kasir'),
-     ('<uuid-supervisor>', 'Supervisor',      'supervisor@tokosyad.id', 'supervisor');
+     ('<uuid-owner>',      'Owner UD. RIZKI JAYA PUTRI', 'owner@rizkijayaputri.id',      'owner'),
+     ('<uuid-keuangan>',   'Admin Keuangan',  'keuangan@rizkijayaputri.id',   'keuangan'),
+     ('<uuid-gudang>',     'Admin Gudang',    'gudang@rizkijayaputri.id',     'gudang'),
+     ('<uuid-kasir>',      'Kasir 1',         'kasir@rizkijayaputri.id',      'kasir'),
+     ('<uuid-supervisor>', 'Supervisor',      'supervisor@rizkijayaputri.id', 'supervisor');
    ```
    Tanpa baris `profiles`, akun bisa login tapi semua akses ditolak RLS (by design).
 6. Project Settings > API: salin Project URL dan anon (publishable) key. Jangan pakai service_role di aplikasi.

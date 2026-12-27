@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
-  title: "Toko Syad - Manajemen Toko",
+  title: "UD. RIZKI JAYA PUTRI - Manajemen Toko",
   description:
-    "Aplikasi internal manajemen toko, gudang, kasir (POS), dan keuangan Toko Syad",
+    "Aplikasi internal manajemen toko, gudang, kasir (POS), dan keuangan UD. RIZKI JAYA PUTRI",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

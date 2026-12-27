@@ -28,7 +28,7 @@ export function BackupPanel() {
   function backupJson() {
     start(async () => {
       try {
-        unduh("backup-toko-syad-" + stempel + ".json", await eksporSemua(), "application/json");
+        unduh("backup-ud-rizki-jaya-putri-" + stempel + ".json", await eksporSemua(), "application/json");
         toast("Backup JSON diunduh");
       } catch (e) {
         toast(e instanceof Error ? e.message : "Gagal membuat backup", "gagal");
@@ -39,7 +39,7 @@ export function BackupPanel() {
   function csv() {
     start(async () => {
       try {
-        unduh("toko-syad-" + tabel + "-" + stempel + ".csv", "\ufeff" + (await eksporCsv(tabel)), "text/csv;charset=utf-8");
+        unduh("ud-rizki-jaya-putri-" + tabel + "-" + stempel + ".csv", "\ufeff" + (await eksporCsv(tabel)), "text/csv;charset=utf-8");
         toast("CSV " + tabel + " diunduh");
       } catch (e) {
         toast(e instanceof Error ? e.message : "Gagal export CSV", "gagal");

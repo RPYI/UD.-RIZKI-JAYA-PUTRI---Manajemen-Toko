@@ -18,6 +18,14 @@ export default async function PosPage() {
     getCabangAktif(),
   ]);
 
+  const pengaturanToko = (await r.getSetting<Record<string, unknown>>("toko")) ?? {};
+  const toko = {
+    nama: String(pengaturanToko.nama ?? "UD. RIZKI JAYA PUTRI"),
+    alamat: String(pengaturanToko.alamat ?? ""),
+    telepon: String(pengaturanToko.telepon ?? ""),
+    footer: String(pengaturanToko.footer_struk ?? "Terima kasih sudah berbelanja"),
+  };
+
   const poinRows = await r.list<{ pelanggan_id: string; tipe: string; poin: number }>("poin_reward");
   const poin = new Map<string, number>();
   for (const x of poinRows) {
@@ -44,6 +52,7 @@ export default async function PosPage() {
         cabangAwal={aktif?.id ?? cabang[0]?.id ?? ""}
         kasirId={p.id}
         lihatHpp={canViewCost(p.role)}
+        toko={toko}
       />
     </div>
   );

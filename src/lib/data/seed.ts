@@ -7,15 +7,15 @@ export const DEMO_PASSWORD = "demo123";
 /** Seed awal untuk mode local. ID sengaja mudah dibaca biar gampang di-debug. */
 export const SEED: Record<TableName | "pengaturan", Record<string, unknown>[]> = {
   profiles: [
-    { id: "u-owner", nama: "Owner Toko Syad", email: "owner@tokosyad.id", role: "owner", aktif: true, password: DEMO_PASSWORD, created_at: now },
-    { id: "u-keuangan", nama: "Admin Keuangan", email: "keuangan@tokosyad.id", role: "keuangan", aktif: true, password: DEMO_PASSWORD, created_at: now },
-    { id: "u-gudang", nama: "Admin Gudang", email: "gudang@tokosyad.id", role: "gudang", aktif: true, password: DEMO_PASSWORD, created_at: now },
-    { id: "u-kasir", nama: "Kasir 1", email: "kasir@tokosyad.id", role: "kasir", aktif: true, password: DEMO_PASSWORD, created_at: now },
-    { id: "u-supervisor", nama: "Kasir 2 (Supervisor)", email: "supervisor@tokosyad.id", role: "supervisor", aktif: true, password: DEMO_PASSWORD, created_at: now },
+    { id: "u-owner", nama: "Owner UD. RIZKI JAYA PUTRI", email: "owner@rizkijayaputri.id", role: "owner", aktif: true, password: DEMO_PASSWORD, created_at: now },
+    { id: "u-keuangan", nama: "Admin Keuangan", email: "keuangan@rizkijayaputri.id", role: "keuangan", aktif: true, password: DEMO_PASSWORD, created_at: now },
+    { id: "u-gudang", nama: "Admin Gudang", email: "gudang@rizkijayaputri.id", role: "gudang", aktif: true, password: DEMO_PASSWORD, created_at: now },
+    { id: "u-kasir", nama: "Kasir 1", email: "kasir@rizkijayaputri.id", role: "kasir", aktif: true, password: DEMO_PASSWORD, created_at: now },
+    { id: "u-supervisor", nama: "Kasir 2 (Supervisor)", email: "supervisor@rizkijayaputri.id", role: "supervisor", aktif: true, password: DEMO_PASSWORD, created_at: now },
   ],
   cabang: [
-    { id: "cbg-pusat", kode: "PST", nama: "Toko Pusat", alamat: "Jl. Raya Pusat No. 1", telepon: "0281-000001", aktif: true },
-    { id: "cbg-timur", kode: "TMR", nama: "Toko Timur", alamat: "Jl. Raya Timur No. 2", telepon: "0281-000002", aktif: true },
+    { id: "cbg-pusat", kode: "PST", nama: "UD. RIZKI JAYA PUTRI Pusat", alamat: "Jl. Raya Pusat No. 1", telepon: "0281-000001", aktif: true },
+    { id: "cbg-timur", kode: "TMR", nama: "UD. RIZKI JAYA PUTRI Timur", alamat: "Jl. Raya Timur No. 2", telepon: "0281-000002", aktif: true },
   ],
   kategori_produk: [
     { id: "kp-sembako", nama: "Sembako" },
@@ -75,7 +75,7 @@ export const SEED: Record<TableName | "pengaturan", Record<string, unknown>[]> =
   pembayaran_piutang: [],
   biaya_operasional: [],
   pengaturan: [
-    { key: "toko", value: { nama: "Toko Syad", alamat: "", telepon: "", mata_uang: "IDR" } },
+    { key: "toko", value: { nama: "UD. RIZKI JAYA PUTRI", alamat: "", telepon: "", footer_struk: "Terima kasih sudah berbelanja", mata_uang: "IDR" } },
     { key: "poin_reward", value: { aktif: true, rupiah_per_poin: 10000, poin_per_transaksi: 1 } },
   ],
 };

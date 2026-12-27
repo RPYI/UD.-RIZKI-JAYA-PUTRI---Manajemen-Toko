@@ -44,7 +44,7 @@ function labelAktif(menu: MenuGroup[], pathname: string) {
   for (const g of menu) {
     for (const i of g.items) if (pathname === i.href) return i.label;
   }
-  return "Toko Syad";
+  return "UD. RIZKI JAYA PUTRI";
 }
 
 export function AppShell({
@@ -142,7 +142,7 @@ export function AppShell({
               <Store className="size-4" />
             </span>
             {!lipat && (
-              <span className="truncate font-semibold tracking-tight text-white">Toko Syad</span>
+              <span className="truncate font-semibold tracking-tight text-white">UD. RIZKI JAYA PUTRI</span>
             )}
           </Link>
           <Button
@@ -163,7 +163,7 @@ export function AppShell({
         <div className="fixed inset-0 z-40 flex md:hidden">
           <div className="flex w-64 flex-col bg-linear-to-b from-blue-700 via-blue-800 to-indigo-950 shadow-xl">
             <div className="flex h-16 items-center justify-between px-3">
-              <span className="font-semibold text-white">Toko Syad</span>
+              <span className="font-semibold text-white">UD. RIZKI JAYA PUTRI</span>
               <Button
                 variant="ghost"
                 size="icon"

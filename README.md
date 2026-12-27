@@ -1,6 +1,6 @@
-# Toko Syad - Manajemen Toko, Gudang, Kasir (POS), Keuangan
+# UD. RIZKI JAYA PUTRI - Manajemen Toko, Gudang, Kasir (POS), Keuangan
 
-Aplikasi web internal Toko Syad. Next.js (App Router) + TypeScript + Tailwind + shadcn/ui.
+Aplikasi web internal UD. RIZKI JAYA PUTRI. Next.js (App Router) + TypeScript + Tailwind + shadcn/ui.
 Data layer terpisah: mode `local` (JSON lokal, tanpa internet) untuk development, mode `supabase` siap migrasi.
 
 ## Jalan lokal
@@ -8,7 +8,7 @@ Data layer terpisah: mode `local` (JSON lokal, tanpa internet) untuk development
 ```bash
 npm install
 cp .env.example .env.local   # DATA_MODE=local
-npm run dev                  # http://localhost:3000
+npm run dev                  # http://localhost:3000 (atau -p 3001)
 ```
 
 `.data/db.json` dibuat otomatis dari seed saat pertama kali diakses (gitignored).
@@ -18,11 +18,13 @@ Hapus file itu untuk reset data.
 
 Semua akses data lewat `repo()` di `src/lib/data/index.ts`:
 
-- `src/lib/data/local.ts` - baca/tulis `.data/db.json`, seed dari `seed.ts`
-- `src/lib/data/supabase.ts` - Supabase client anon key (RLS aktif)
-- `src/lib/data/types.ts` - kontrak `Repo`
+- `src/lib/data/contracts.ts` - kontrak `Repo` (`list`, `getById`, `create`, `update`, `remove`, `resetSeed`, operasi atomik)
+- `src/lib/data/operasi.ts` - logika operasi atomik (penjualan, pembelian, retur, saldo awal, penyesuaian, hutang/piutang, pembayaran)
+- `src/lib/data/local/` - adapter lokal: `local.ts` (JSON `.data/db.json` + seed), `crudStore.ts`
+- `src/lib/data/supabase/` - adapter Supabase (anon key, RLS aktif)
 - `src/lib/types.ts` - tipe tabel (snake_case, sama dengan kolom SQL)
 - `src/lib/rbac.ts` - 5 role + matriks menu (dipakai sidebar & guard rute)
+- `src/lib/permissions.ts` - `canViewCost`, `canManageMaster`, `canManageExpenses`
 
 Cek cepat: `GET /api/health` -> `{ok, mode, counts}`.
 
@@ -33,7 +35,6 @@ Cek cepat: `GET /api/health` -> `{ok, mode, counts}`.
 - `src/proxy.ts`: redirect ke `/login` kalau belum ada sesi (cek optimistis).
 - `src/app/(app)/layout.tsx`: shell admin (sidebar lipat + drawer mobile, topbar user/role/cabang).
 - Guard role: `requireAccess(href)` di tiap halaman; kalau role tidak berhak -> redirect `/403?dari=<path>` (halaman Akses Ditolak + tombol kembali ke dasbor). Menu dari `menuFor(role)` di `src/lib/rbac.ts`.
-- Halaman modul belum dibuat -> `src/app/(app)/[...slug]/page.tsx` (placeholder + guard).
 - Auth mode `supabase` sudah ada kodenya (`@supabase/ssr`): login `signInWithPassword`, refresh sesi di `src/proxy.ts`, `getProfile()` baca user + tabel `profiles`. Belum diuji ke project nyata; detail di `HANDOVER.md` bagian 3b.
 - Dasbor: kartu Omzet Hari Ini, Omzet Bulan Ini, Total Hutang Supplier, Total Piutang Pelanggan, Stok Menipis, dll + grafik batang omzet 7 hari dari tabel `penjualan`.
 

@@ -1,4 +1,4 @@
-// Tipe domain Toko Syad.
+// Tipe domain UD. RIZKI JAYA PUTRI.
 // Nama field sengaja snake_case supaya sama persis dengan kolom Supabase,
 // jadi tidak perlu lapisan mapping antara mode local dan supabase.
 

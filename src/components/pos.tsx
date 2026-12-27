@@ -58,6 +58,7 @@ export function Pos({
   cabangAwal,
   kasirId,
   lihatHpp,
+  toko,
 }: {
   produk: ProdukPos[];
   pelanggan: PelangganPos[];
@@ -66,6 +67,7 @@ export function Pos({
   cabangAwal: string;
   kasirId: string | null;
   lihatHpp: boolean;
+  toko: { nama: string; alamat: string; telepon: string; footer: string };
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -423,8 +425,10 @@ export function Pos({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 print:static print:block print:bg-white print:p-0">
           <div className="w-full max-w-xs rounded-xl bg-white p-5 shadow-xl print:max-w-none print:shadow-none">
             <div className="text-center">
-              <p className="text-sm font-bold text-slate-900">Toko Syad</p>
+              <p className="text-sm font-bold text-slate-900">{toko.nama}</p>
               <p className="text-[11px] text-slate-500">{struk.cabang}</p>
+              {toko.alamat && <p className="text-[11px] text-slate-500">{toko.alamat}</p>}
+              {toko.telepon && <p className="text-[11px] text-slate-500">Telp {toko.telepon}</p>}
             </div>
             <div className="mt-3 border-y border-dashed border-slate-300 py-2 text-[11px] text-slate-600">
               <p>No: {struk.nomor}</p>
@@ -473,7 +477,7 @@ export function Pos({
                 <span className="uppercase">{struk.status}</span>
               </div>
             </div>
-            <p className="mt-3 text-center text-[11px] text-slate-500">Terima kasih sudah berbelanja</p>
+            <p className="mt-3 text-center text-[11px] text-slate-500">{toko.footer || "Terima kasih sudah berbelanja"}</p>
 
             <div className="mt-4 flex gap-2 print:hidden">
               <button

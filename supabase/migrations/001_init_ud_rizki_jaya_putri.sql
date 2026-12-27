@@ -1,9 +1,9 @@
--- 001_init_toko_syad.sql
--- Skema + RLS + view untuk Toko Syad. Jalankan sekali di SQL Editor Supabase klien.
+-- 001_init_ud_rizki_jaya_putri.sql
+-- Skema + RLS + view untuk UD. RIZKI JAYA PUTRI. Jalankan sekali di SQL Editor Supabase klien.
 -- Isi: (1) tabel & index, (2) RLS 5 role, (3) view kasir + seed awal.
 
 -- 0001_schema.sql
--- Skema inti Toko Syad: master data, stok, pembelian, penjualan (POS), keuangan.
+-- Skema inti UD. RIZKI JAYA PUTRI: master data, stok, pembelian, penjualan (POS), keuangan.
 -- Semua uang numeric(14,2), semua qty numeric(14,2) supaya satuan kg/liter aman.
 
 create extension if not exists pgcrypto;
@@ -478,7 +478,7 @@ join produk p on p.id = s.produk_id
 join cabang c on c.id = s.cabang_id;
 
 -- ---------- seed ----------
-insert into cabang (kode, nama, alamat) values ('PST', 'Toko Pusat', 'Toko Syad Pusat')
+insert into cabang (kode, nama, alamat) values ('PST', 'UD. RIZKI JAYA PUTRI Pusat', 'Jl. Raya Pusat No. 1')
 on conflict (kode) do nothing;
 
 insert into kategori_produk (nama) values ('Sembako'), ('Minuman'), ('Makanan Ringan'), ('Alat Tulis')
@@ -488,11 +488,11 @@ insert into kategori_biaya (nama) values ('Listrik & Air'), ('Gaji'), ('Sewa'), 
 on conflict (nama) do nothing;
 
 insert into pengaturan (key, value) values
-  ('toko', '{"nama":"Toko Syad","alamat":"","telepon":"","mata_uang":"IDR"}'::jsonb),
+  ('toko', '{"nama":"UD. RIZKI JAYA PUTRI","alamat":"","telepon":"","footer_struk":"Terima kasih sudah berbelanja","mata_uang":"IDR"}'::jsonb),
   ('poin_reward', '{"aktif":true,"rupiah_per_poin":10000,"poin_per_transaksi":1}'::jsonb)
 on conflict (key) do nothing;
 
 -- Akun login TIDAK di-seed di SQL karena harus lewat Supabase Auth.
 -- Langkah: Authentication > Users > Add user (email + password, centang auto confirm),
 -- lalu insert baris profiles dengan id = user id tersebut. Contoh:
---   insert into profiles (id, nama, email, role) values ('<auth-user-uuid>', 'Owner Toko Syad', 'owner@tokosyad.id', 'owner');
+--   insert into profiles (id, nama, email, role) values ('<auth-user-uuid>', 'Owner UD. RIZKI JAYA PUTRI', 'owner@rizkijayaputri.id', 'owner');

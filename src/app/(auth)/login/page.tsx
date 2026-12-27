@@ -63,7 +63,7 @@ export default async function LoginPage({
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="nama@tokosyad.id"
+                    placeholder="nama@rizkijayaputri.id"
                     required
                     className="border-white/20 bg-white/10 text-white placeholder:text-blue-200/70 focus-visible:ring-white/50"
                   />
@@ -102,7 +102,7 @@ export default async function LoginPage({
                   <Store className="size-6" />
                 </span>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-slate-900">Toko Syad</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-slate-900">UD. RIZKI JAYA PUTRI</h2>
                   <p className="text-xs text-slate-500">Manajemen Toko - Gudang - Kasir - Keuangan</p>
                 </div>
               </div>

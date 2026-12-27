@@ -19,7 +19,7 @@ export default async function PengaturanTokoPage() {
         jenis="toko"
         nilai={nilai}
         fields={[
-          { name: "nama_toko", label: "Nama toko" },
+          { name: "nama", label: "Nama toko" },
           { name: "alamat", label: "Alamat", type: "textarea" },
           { name: "telepon", label: "Telepon" },
           { name: "footer_struk", label: "Catatan kaki struk", type: "textarea" },
