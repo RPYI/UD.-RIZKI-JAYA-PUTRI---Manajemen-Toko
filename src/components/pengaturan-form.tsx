@@ -29,7 +29,7 @@ export function PengaturanForm({
     for (const f of fields) out[f.name] = nilai[f.name] === undefined || nilai[f.name] === null ? "" : String(nilai[f.name]);
     return out;
   });
-  const kelas = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none";
+  const kelas = "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-slate-800 focus:outline-none";
 
   function simpan() {
     start(async () => {
@@ -47,7 +47,7 @@ export function PengaturanForm({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-line bg-surface p-4 shadow-sm">
       <div className="space-y-3">
         {fields.map((f) => (
           <div key={f.name}>

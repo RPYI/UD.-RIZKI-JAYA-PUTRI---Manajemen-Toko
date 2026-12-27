@@ -37,7 +37,6 @@ export const MENU: MenuGroup[] = [
   {
     label: "Transaksi",
     items: [
-      { label: "Kasir (POS)", href: "/admin/transactions/pos", roles: ["owner", "kasir", "supervisor"] },
       {
         label: "Saldo Awal Piutang",
         href: "/admin/transactions/receivables-opening",
@@ -54,19 +53,7 @@ export const MENU: MenuGroup[] = [
         roles: ["owner", "gudang"],
       },
       { label: "Biaya Operasional", href: "/admin/expenses", roles: ["owner", "keuangan"] },
-    ],
-  },
-  {
-    label: "Gudang & Stok",
-    items: [{ label: "Gudang & Stok", href: "/admin/inventory", roles: ["owner", "gudang"] }],
-  },
-  {
-    label: "Pembelian & Hutang",
-    items: [
-      { label: "Pembelian / Restock", href: "/admin/purchases", roles: ["owner", "gudang"] },
-      { label: "Retur Pembelian", href: "/admin/purchases/returns", roles: ["owner", "gudang"] },
-      { label: "Input Saldo Awal Hutang", href: "/admin/payables/opening", roles: ["owner", "keuangan"] },
-      { label: "Daftar Hutang Supplier", href: "/admin/payables", roles: ["owner", "keuangan", "gudang"] },
+      { label: "Kasir (POS)", href: "/admin/transactions/pos", roles: ["owner", "kasir", "supervisor"] },
     ],
   },
   {
@@ -96,13 +83,26 @@ export const MENU: MenuGroup[] = [
         href: "/admin/reports/receivables-aging",
         roles: ["owner", "keuangan"],
       },
-      { label: "Riwayat Pembayaran Piutang", href: "/admin/reports/payments", roles: ["owner", "keuangan"] },
+      { label: "Riwayat Pembayaran", href: "/admin/reports/payments", roles: ["owner", "keuangan"] },
       {
         label: "Riwayat Bayar Hutang",
         href: "/admin/reports/payable-payments",
         roles: ["owner", "keuangan"],
       },
       { label: "Rekap Harian / Tutup Kasir", href: "/admin/reports/daily-closing", roles: ["owner", "supervisor"] },
+    ],
+  },
+  {
+    label: "Gudang & Stok",
+    items: [{ label: "Gudang & Stok", href: "/admin/inventory", roles: ["owner", "gudang"] }],
+  },
+  {
+    label: "Pembelian & Hutang",
+    items: [
+      { label: "Pembelian / Restock", href: "/admin/purchases", roles: ["owner", "gudang"] },
+      { label: "Input Saldo Awal Hutang", href: "/admin/payables/opening", roles: ["owner", "keuangan"] },
+      { label: "Daftar Hutang Supplier", href: "/admin/payables", roles: ["owner", "keuangan", "gudang"] },
+      { label: "Retur Pembelian", href: "/admin/purchases/returns", roles: ["owner", "gudang"] },
     ],
   },
   {

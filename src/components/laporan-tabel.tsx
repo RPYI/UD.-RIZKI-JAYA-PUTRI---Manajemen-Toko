@@ -68,13 +68,13 @@ export function LaporanTabel({
         <div className="flex gap-2 print:hidden">
           <button
             onClick={exportExcel}
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
             <Download className="size-4" /> Export Excel
           </button>
           <button
             onClick={() => window.print()}
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
             <Printer className="size-4" /> Cetak / PDF
           </button>

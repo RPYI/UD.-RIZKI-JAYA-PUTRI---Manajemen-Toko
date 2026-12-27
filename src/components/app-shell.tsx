@@ -131,8 +131,8 @@ export function AppShell({
                     "group relative flex min-h-9 items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
                     aktif
-                      ? "bg-white/15 font-medium text-white shadow-sm"
-                      : "text-blue-100/85 hover:bg-white/10 hover:text-white",
+                      ? "bg-surface/15 font-medium text-white shadow-sm"
+                      : "text-blue-100/85 hover:bg-surface/10 hover:text-white",
                     lipat && "justify-center",
                   )}
                 >
@@ -158,7 +158,7 @@ export function AppShell({
   const kepalaSidebar = (
     <div className="flex h-16 items-center justify-between gap-2 px-3">
       <Link href="/admin" className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface/15 text-white">
           <Store className="size-4" />
         </span>
         {!lipat && (
@@ -173,7 +173,7 @@ export function AppShell({
         onClick={() => setLipat((v) => !v)}
         aria-label={lipat ? "Lebarkan sidebar" : "Lipat sidebar"}
         aria-pressed={lipat}
-        className="hidden text-blue-100 hover:bg-white/10 hover:text-white md:inline-flex"
+        className="hidden text-blue-100 hover:bg-surface/10 hover:text-white md:inline-flex"
       >
         {lipat ? <ChevronRight /> : <ChevronLeft />}
       </Button>
@@ -208,7 +208,7 @@ export function AppShell({
                 size="icon"
                 onClick={() => setBukaHp(false)}
                 aria-label="Tutup menu"
-                className="text-blue-100 hover:bg-white/10 hover:text-white"
+                className="text-blue-100 hover:bg-surface/10 hover:text-white"
               >
                 <X />
               </Button>

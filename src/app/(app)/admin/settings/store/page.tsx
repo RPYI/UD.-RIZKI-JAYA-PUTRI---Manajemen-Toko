@@ -28,7 +28,7 @@ export default async function PengaturanTokoPage() {
       {mode === "local" ? (
         <BackupPanel />
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-sm">
+        <div className="rounded-xl border border-line bg-surface p-4 text-xs text-slate-600 shadow-sm">
           Mode data aktif: supabase. Backup/reset hanya tersedia di mode local.
         </div>
       )}

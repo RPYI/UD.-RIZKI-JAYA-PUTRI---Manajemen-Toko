@@ -72,10 +72,10 @@ export function BackupPanel() {
     });
   }
 
-  const kelas = "h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700";
+  const kelas = "h-9 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-slate-700";
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-line bg-surface p-4 shadow-sm">
       <h2 className="mb-1 text-sm font-semibold text-slate-800">Backup & Data</h2>
       <p className="mb-3 text-xs text-slate-500">Export JSON semua tabel, export CSV per tabel, import backup, atau reset ke seed awal.</p>
       <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +87,7 @@ export function BackupPanel() {
             <option key={t} value={t}>{t}</option>
           ))}
         </select>
-        <button onClick={csv} disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+        <button onClick={csv} disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
           <Download className="size-3.5" /> Export CSV
         </button>
         <input
@@ -101,7 +101,7 @@ export function BackupPanel() {
             e.target.value = "";
           }}
         />
-        <button onClick={() => fileRef.current?.click()} disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+        <button onClick={() => fileRef.current?.click()} disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
           <Upload className="size-3.5" /> Import Backup
         </button>
         <button onClick={() => setKonfirmasiReset(true)} disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50">
@@ -111,11 +111,11 @@ export function BackupPanel() {
 
       {konfirmasiReset && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+          <div className="w-full max-w-sm rounded-xl bg-surface p-5 shadow-xl">
             <h2 className="text-base font-semibold text-slate-800">Reset ke data seed?</h2>
             <p className="mt-1 text-sm text-slate-600">Semua data transaksi, master, dan pengaturan akan diganti data contoh awal.</p>
             <div className="mt-5 flex justify-end gap-2">
-              <button onClick={() => setKonfirmasiReset(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+              <button onClick={() => setKonfirmasiReset(false)} className="rounded-lg border border-line px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
                 Batal
               </button>
               <button onClick={reset} disabled={pending} className="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50">

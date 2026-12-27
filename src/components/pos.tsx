@@ -279,7 +279,7 @@ export function Pos({
                 <button
                   key={p.id}
                   onClick={() => tambah(p.id)}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-left hover:border-blue-300 hover:bg-blue-50/40"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-left hover:border-blue-300 hover:bg-blue-50/40"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-slate-800">{p.nama}</span>
@@ -338,7 +338,7 @@ export function Pos({
                         <button
                           onClick={() => ubahQty(d.produk_id, d.qty - 1)}
                           aria-label="Kurangi qty"
-                          className="rounded-md border border-slate-200 p-1 text-slate-600 hover:bg-slate-50"
+                          className="rounded-md border border-line p-1 text-slate-600 hover:bg-slate-50"
                         >
                           <Minus className="size-3.5" />
                         </button>
@@ -347,12 +347,12 @@ export function Pos({
                           value={d.qty}
                           min={1}
                           onChange={(e) => ubahQty(d.produk_id, Number(e.target.value) || 1)}
-                          className="angka h-8 w-16 rounded-md border border-slate-200 px-2 text-right text-sm tabular-nums"
+                          className="angka h-8 w-16 rounded-md border border-line px-2 text-right text-sm tabular-nums"
                         />
                         <button
                           onClick={() => ubahQty(d.produk_id, d.qty + 1)}
                           aria-label="Tambah qty"
-                          className="rounded-md border border-slate-200 p-1 text-slate-600 hover:bg-slate-50"
+                          className="rounded-md border border-line p-1 text-slate-600 hover:bg-slate-50"
                         >
                           <Plus className="size-3.5" />
                         </button>
@@ -424,7 +424,7 @@ export function Pos({
               <span>Diskon</span>
               <span className="angka tabular-nums">- Rp {rp.format(Number(diskon) || 0)}</span>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-semibold text-slate-900">
+            <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-slate-900">
               <span>Total</span>
               <span className="angka tabular-nums">Rp {rp.format(total)}</span>
             </div>
@@ -543,7 +543,7 @@ export function Pos({
               </button>
               <button
                 onClick={() => setStruk(null)}
-                className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="h-9 rounded-lg border border-line px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
               >
                 Tutup
               </button>

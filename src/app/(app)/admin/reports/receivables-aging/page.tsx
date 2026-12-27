@@ -72,7 +72,7 @@ export default async function UmurPiutangPage() {
       />
 
       {!ro && rows.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-line bg-surface p-4 shadow-sm">
           <h2 className="mb-3 text-sm font-semibold text-slate-800">Catat pembayaran piutang</h2>
           <div className="space-y-2">
             {rows.map((x) => (

@@ -43,7 +43,7 @@ export default async function Page() {
         ]}
         kolom={[
           { key: "kode", label: "Kode" },
-          { key: "nama", label: "Nama Produk" },
+          { key: "nama", label: "Nama Produk", sub: "kode" },
           { key: "satuan", label: "Satuan" },
           ...(lihatHpp ? [{ key: "hpp", label: "HPP", format: "rupiah" as const }] : []),
           { key: "harga_jual", label: "Harga Jual", format: "rupiah" },

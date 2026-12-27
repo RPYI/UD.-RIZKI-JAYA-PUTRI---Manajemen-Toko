@@ -11,6 +11,8 @@ export interface Kolom {
   key: string;
   label: string;
   format?: "rupiah" | "badge" | "teks";
+  /** key kolom lain yang ditampilkan kecil di bawah nilai utama (sub-line) */
+  sub?: string;
 }
 
 export interface Field {
@@ -244,7 +246,7 @@ export function CrudManager({
                   setHalaman(1);
                 }}
                 aria-label={f.label}
-                className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 focus:outline-none"
+                className="h-9 rounded-lg border border-line bg-slate-50 px-2.5 text-xs font-medium text-slate-700 focus:outline-none"
               >
                 <option value="">{f.label}: semua</option>
                 {f.opsi.map((o) => (
@@ -266,7 +268,7 @@ export function CrudManager({
                 setHalaman(1);
               }}
               aria-label={f.label}
-              className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-700 focus:outline-none"
+              className="h-9 rounded-lg border border-line bg-slate-50 px-2.5 text-xs text-slate-700 focus:outline-none"
             />
           );
         })}
@@ -283,13 +285,13 @@ export function CrudManager({
         <div className="ml-auto flex items-center gap-2">
           <button
             onClick={exportExcel}
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
             <Download className="size-3.5" /> Export Excel
           </button>
           <button
             onClick={() => window.print()}
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
             <Printer className="size-3.5" /> Cetak
           </button>
@@ -408,9 +410,13 @@ export function CrudManager({
                       );
                     }
                     const t = labelMap[k.key]?.[String(v)] ?? teks(v);
+                    const sub = k.sub ? teks(r[k.sub]) : "";
                     return (
-                      <td key={k.key} className="h-row max-w-64 truncate px-3 py-3 text-slate-700" title={t}>
-                        {k.key === "nama" ? <span className="font-medium text-slate-900">{t}</span> : t}
+                      <td key={k.key} className="h-row max-w-64 px-3 py-3 text-slate-700" title={t}>
+                        <span className="block truncate">
+                          {k.key === "nama" ? <span className="font-medium text-slate-900">{t}</span> : t}
+                        </span>
+                        {sub && <span className="block truncate text-[11px] text-ink-muted">{sub}</span>}
                       </td>
                     );
                   })}
@@ -462,7 +468,7 @@ export function CrudManager({
             onClick={() => setHalaman((h) => Math.max(h - 1, 1))}
             disabled={hal <= 1}
             aria-label="Sebelumnya"
-            className="inline-flex size-8 items-center justify-center rounded-md border border-slate-200 disabled:opacity-40"
+            className="inline-flex size-8 items-center justify-center rounded-md border border-line disabled:opacity-40"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -473,7 +479,7 @@ export function CrudManager({
             onClick={() => setHalaman((h) => Math.min(h + 1, totalHalaman))}
             disabled={hal >= totalHalaman}
             aria-label="Berikutnya"
-            className="inline-flex size-8 items-center justify-center rounded-md border border-slate-200 disabled:opacity-40"
+            className="inline-flex size-8 items-center justify-center rounded-md border border-line disabled:opacity-40"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -483,7 +489,7 @@ export function CrudManager({
       {/* dialog konfirmasi hapus */}
       {konfirmasi && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+          <div className="w-full max-w-sm rounded-xl bg-surface p-5 shadow-xl">
             <h3 className="text-sm font-semibold text-slate-900">
               {konfirmasi.length === 1 ? "Hapus data ini?" : "Hapus " + konfirmasi.length + " data terpilih?"}
             </h3>
@@ -493,7 +499,7 @@ export function CrudManager({
             <div className="mt-4 flex justify-end gap-2">
               <button
                 onClick={() => setKonfirmasi(null)}
-                className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="h-9 rounded-lg border border-line px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -512,8 +518,8 @@ export function CrudManager({
       {/* modal form */}
       {modal !== null && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+          <div className="w-full max-w-lg overflow-hidden rounded-xl bg-surface shadow-xl">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <h3 className="text-sm font-semibold text-slate-900">
                 {modal.id ? "Ubah Data" : "Tambah Data"}
               </h3>
@@ -557,7 +563,7 @@ export function CrudManager({
                         defaultValue={isi}
                         rows={2}
                         required={f.wajib}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+                        className="w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
                       />
                     ) : f.jenis === "select" ? (
                       <select
@@ -565,7 +571,7 @@ export function CrudManager({
                         name={f.key}
                         defaultValue={isi}
                         required={f.wajib}
-                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm focus:border-blue-400 focus:outline-none"
+                        className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-sm focus:border-blue-400 focus:outline-none"
                       >
                         <option value="">- pilih -</option>
                         {(f.opsi ?? []).map((o) => (
@@ -595,7 +601,7 @@ export function CrudManager({
                 <button
                   type="button"
                   onClick={() => setModal(null)}
-                  className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="h-9 rounded-lg border border-line px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
                 >
                   Batal
                 </button>

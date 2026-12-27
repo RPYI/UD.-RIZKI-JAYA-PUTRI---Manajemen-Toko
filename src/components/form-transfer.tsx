@@ -7,7 +7,7 @@ import { simpanDokumen } from "@/lib/actions/dokumen";
 import { toast } from "@/components/toast";
 import type { Opsi, ProdukOpsi } from "@/components/form-dokumen";
 
-const kelas = "h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800 focus:outline-none";
+const kelas = "h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-xs text-slate-800 focus:outline-none";
 
 /** Form transfer stok antar cabang: kurangi stok asal, tambah stok tujuan, catat dua kartu stok. */
 export function FormTransfer({
@@ -47,7 +47,7 @@ export function FormTransfer({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm print:hidden">
+    <div className="rounded-xl border border-line bg-surface p-4 shadow-sm print:hidden">
       <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
         <ArrowRightLeft className="size-4" /> Transfer Stok Antar Cabang
       </h2>

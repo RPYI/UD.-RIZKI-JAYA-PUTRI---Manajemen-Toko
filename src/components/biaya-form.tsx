@@ -31,10 +31,10 @@ export function BiayaForm({
   };
 
   const kelasInput =
-    "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100";
+    "h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-slate-800 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100";
 
   return (
-    <form action={aksi} className="max-w-2xl space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <form action={aksi} className="max-w-2xl space-y-4 rounded-xl border border-line bg-surface p-5 shadow-sm">
       {id ? <input type="hidden" name="id" value={id} /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -74,17 +74,22 @@ export function BiayaForm({
           <label htmlFor="jumlah" className="text-xs font-medium text-slate-600">
             Jumlah (Rp) *
           </label>
-          <input
-            id="jumlah"
-            name="jumlah"
-            type="number"
-            min={1}
-            step={1}
-            defaultValue={a.jumlah > 0 ? a.jumlah : ""}
-            required
-            placeholder="15000"
-            className={kelasInput + " angka tabular-nums"}
-          />
+          <div className="relative">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-ink-muted">
+              Rp
+            </span>
+            <input
+              id="jumlah"
+              name="jumlah"
+              type="number"
+              min={1}
+              step={1}
+              defaultValue={a.jumlah > 0 ? a.jumlah : ""}
+              required
+              placeholder="15000"
+              className={kelasInput + " angka pl-9 tabular-nums"}
+            />
+          </div>
         </div>
 
         <div className="space-y-1">
@@ -105,7 +110,7 @@ export function BiayaForm({
           rows={3}
           defaultValue={a.keterangan}
           placeholder="Contoh: token listrik toko pusat"
-          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-slate-800 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
@@ -125,7 +130,7 @@ export function BiayaForm({
         </button>
         <Link
           href="/admin/expenses"
-          className="flex h-10 items-center rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-600 hover:bg-slate-50"
+          className="flex h-10 items-center rounded-lg border border-line px-4 text-sm font-medium text-slate-600 hover:bg-slate-50"
         >
           Batal
         </Link>

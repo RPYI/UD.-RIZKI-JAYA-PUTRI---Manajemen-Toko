@@ -35,7 +35,7 @@ function Ring({
   return (
     <div className="flex items-center gap-4">
       <svg viewBox="0 0 84 84" className="size-20 shrink-0 -rotate-90">
-        <circle cx="42" cy="42" r={r} fill="none" stroke="#e2e8f0" strokeWidth="9" />
+        <circle cx="42" cy="42" r={r} fill="none" stroke="var(--color-line)" strokeWidth="9" />
         <circle
           cx="42"
           cy="42"
@@ -69,45 +69,40 @@ export default async function AdminPage() {
       nilai: rupiah(d.kpi.omzetHari),
       sub: d.kpi.trxHari + " transaksi hari ini",
       ikon: TrendingUp,
-      bg: "bg-blue-50",
-      fg: "text-blue-600",
-      bar: "bg-blue-600",
+      kartu: "bg-linear-to-br from-brand to-brand-ink text-white",
+      redup: "text-blue-100",
     },
     {
       label: "Total Pembelian / Restock",
       nilai: rupiah(d.kpi.pembelianBulan),
       sub: "bulan ini",
       ikon: ShoppingCart,
-      bg: "bg-indigo-50",
-      fg: "text-indigo-600",
-      bar: "bg-indigo-600",
+      kartu: "bg-linear-to-br from-slate-600 to-slate-800 text-white",
+      redup: "text-slate-200",
     },
     {
       label: "Hutang Supplier",
       nilai: rupiah(d.kpi.sisaHutang),
       sub: d.kpi.hutangTempo + " jatuh tempo <= 7 hari",
       ikon: Wallet,
-      bg: "bg-red-50",
-      fg: "text-red-600",
-      bar: "bg-red-600",
+      kartu: "bg-linear-to-br from-accent-strong to-accent-deeper text-white",
+      redup: "text-red-100",
     },
     {
       label: "Piutang Pelanggan",
       nilai: rupiah(d.kpi.sisaPiutang),
       sub: "sisa belum tertagih",
       ikon: ArrowDownUp,
-      bg: "bg-amber-50",
-      fg: "text-amber-600",
-      bar: "bg-amber-500",
+      kartu: "bg-linear-to-br from-slate-500 to-slate-700 text-white",
+      redup: "text-slate-200",
     },
     {
       label: "Stok Menipis",
       nilai: String(d.kpi.stokMenipis),
       sub: "dari " + d.kpi.totalProduk + " produk aktif",
       ikon: PackageX,
-      bg: "bg-rose-50",
-      fg: "text-rose-600",
-      bar: "bg-rose-600",
+      kartu: "bg-linear-to-br from-accent-deeper to-brand-ink text-white",
+      redup: "text-red-100",
     },
   ];
 
@@ -125,17 +120,16 @@ export default async function AdminPage() {
         {kpi.map((k) => (
           <div
             key={k.label}
-            className="relative overflow-hidden rounded-xl border border-line bg-surface p-4 shadow-sm"
+            className={"relative overflow-hidden rounded-xl border border-line p-4 shadow-sm " + k.kartu}
           >
-            <span className={"absolute inset-x-0 top-0 h-1 " + k.bar} />
             <div className="flex items-start justify-between gap-2">
-              <p className="min-h-8 text-xs font-medium leading-tight text-slate-500">{k.label}</p>
-              <span className={"flex size-8 shrink-0 items-center justify-center rounded-lg " + k.bg + " " + k.fg}>
+              <p className="min-h-8 text-xs font-medium leading-tight opacity-90">{k.label}</p>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface/20">
                 <k.ikon className="size-4" />
               </span>
             </div>
-            <p className="angka mt-2 text-xl font-semibold tabular-nums text-slate-900">{k.nilai}</p>
-            <p className="mt-1 text-[11px] text-slate-500">{k.sub}</p>
+            <p className="angka mt-2 text-2xl font-semibold leading-tight tabular-nums">{k.nilai}</p>
+            <p className={"mt-1 text-[11px] " + k.redup}>{k.sub}</p>
           </div>
         ))}
       </div>
@@ -182,14 +176,14 @@ export default async function AdminPage() {
             persen={d.target.capaianPersen}
             label="Target omzet bulan ini"
             detail={rupiah(d.target.omzetBulan) + " dari " + rupiah(d.target.target)}
-            warna="#2563eb"
+            warna="var(--color-brand)"
           />
           {lihatModal && (
             <Ring
               persen={d.margin.persen}
               label="Rasio margin kotor"
               detail={"HPP bulan ini " + rupiah(d.margin.hpp)}
-              warna="#dc2626"
+              warna="var(--color-accent-strong)"
             />
           )}
         </section>

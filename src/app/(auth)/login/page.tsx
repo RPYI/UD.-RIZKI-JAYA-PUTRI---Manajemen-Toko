@@ -43,12 +43,12 @@ export default async function LoginPage({
               </p>
 
               {error && (
-                <p className="mt-4 rounded-md bg-red-500/20 px-3 py-2 text-sm text-red-100 ring-1 ring-red-400/40">
+                <p className="mt-4 rounded-md bg-accent-strong/25 px-3 py-2 text-sm text-white ring-1 ring-white/40">
                   Email atau password salah.
                 </p>
               )}
               {lupa && (
-                <p className="mt-4 rounded-md bg-white/10 px-3 py-2 text-sm text-blue-50 ring-1 ring-white/20">
+                <p className="mt-4 rounded-md bg-surface/10 px-3 py-2 text-sm text-blue-50 ring-1 ring-white/20">
                   Lupa password: hubungi Owner untuk reset password akun kamu.
                 </p>
               )}
@@ -63,7 +63,7 @@ export default async function LoginPage({
             </div>
 
             {/* panel kanan: branding + ilustrasi */}
-            <div className="flex flex-col justify-center gap-4 bg-white p-7 sm:p-9">
+            <div className="flex flex-col justify-center gap-4 bg-surface p-7 sm:p-9">
               <div className="flex items-center gap-3">
                 <span className="flex size-11 items-center justify-center rounded-xl bg-linear-to-br from-blue-600 to-indigo-700 text-white shadow-md shadow-blue-200">
                   <Store className="size-6" />
@@ -82,11 +82,11 @@ export default async function LoginPage({
               <svg viewBox="0 0 320 140" className="w-full" role="img" aria-label="Ilustrasi grafik penjualan">
                 <defs>
                   <linearGradient id="lg-bar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2563eb" />
-                    <stop offset="100%" stopColor="#1e3a8a" />
+                    <stop offset="0%" stopColor="var(--color-brand)" />
+                    <stop offset="100%" stopColor="var(--color-brand-ink)" />
                   </linearGradient>
                 </defs>
-                <rect x="0" y="0" width="320" height="140" rx="12" fill="#f1f5f9" />
+                <rect x="0" y="0" width="320" height="140" rx="12" fill="var(--color-line)" />
                 <g fill="url(#lg-bar)">
                   <rect x="28" y="86" width="22" height="34" rx="4" />
                   <rect x="66" y="66" width="22" height="54" rx="4" />
@@ -96,9 +96,9 @@ export default async function LoginPage({
                   <rect x="218" y="34" width="22" height="86" rx="4" />
                   <rect x="256" y="52" width="22" height="68" rx="4" />
                 </g>
-                <path d="M39 74 L77 54 L115 66 L153 36 L191 48 L229 22 L267 40" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="229" cy="22" r="4" fill="#ef4444" />
-                <line x1="20" y1="120" x2="300" y2="120" stroke="#cbd5e1" strokeWidth="1.5" />
+                <path d="M39 74 L77 54 L115 66 L153 36 L191 48 L229 22 L267 40" fill="none" stroke="var(--color-accent-strong)" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="229" cy="22" r="4" fill="var(--color-accent-strong)" />
+                <line x1="20" y1="120" x2="300" y2="120" stroke="var(--color-ink-muted)" strokeWidth="1.5" />
               </svg>
 
               <div className="flex flex-wrap gap-2 text-xs text-slate-500">
@@ -111,7 +111,7 @@ export default async function LoginPage({
         </Card>
 
         {demo.length > 0 && (
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="border-line shadow-sm">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm">Quick Demo Login (5 Role)</CardTitle>
               <CardDescription>Mode lokal. Password semua akun demo: demo123</CardDescription>

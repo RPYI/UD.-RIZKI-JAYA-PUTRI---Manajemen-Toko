@@ -76,7 +76,7 @@ export default async function BiayaPage({
     .reduce((a, b) => a + (Number(b.jumlah) || 0), 0);
 
   const kelasFilter =
-    "h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 focus:outline-none";
+    "h-9 rounded-lg border border-line bg-slate-50 px-2.5 text-xs font-medium text-slate-700 focus:outline-none";
   const nomor = (n: number) => {
     const s = new URLSearchParams();
     if (q) s.set("q", q);
@@ -93,28 +93,28 @@ export default async function BiayaPage({
       <PageHeader judul="Biaya Operasional" deskripsi="Pengeluaran rutin toko per cabang." />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-line bg-surface p-4 shadow-sm">
           <p className="text-xs font-medium text-slate-500">Biaya bulan ini</p>
           <p className="angka mt-1 text-xl font-semibold tabular-nums text-slate-900">{rupiah(totalBulan)}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-line bg-surface p-4 shadow-sm">
           <p className="text-xs font-medium text-slate-500">Total sesuai filter</p>
           <p className="angka mt-1 text-xl font-semibold tabular-nums text-slate-900">{rupiah(total)}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-line bg-surface p-4 shadow-sm">
           <p className="text-xs font-medium text-slate-500">Jumlah baris</p>
           <p className="angka mt-1 text-xl font-semibold tabular-nums text-slate-900">{hasil.length}</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <form method="get" action="/admin/expenses" className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-3">
+      <div className="rounded-xl border border-line bg-surface shadow-sm">
+        <form method="get" action="/admin/expenses" className="flex flex-wrap items-center gap-2 border-b border-line p-3">
           <Filter className="size-4 text-slate-400" />
           <input
             name="q"
             defaultValue={q}
             placeholder="Cari keterangan..."
-            className="h-9 min-w-40 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-700 focus:outline-none"
+            className="h-9 min-w-40 flex-1 rounded-lg border border-line bg-slate-50 px-2.5 text-xs text-slate-700 focus:outline-none"
           />
           <select name="cabang" defaultValue={fCabang} aria-label="Filter cabang" className={kelasFilter}>
             <option value="">Cabang: semua</option>
@@ -136,7 +136,7 @@ export default async function BiayaPage({
           <input type="date" name="sampai" defaultValue={sampai} aria-label="Sampai tanggal" className={kelasFilter} />
           <button
             type="submit"
-            className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="h-9 rounded-lg border border-line px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
             Terapkan
           </button>
@@ -203,7 +203,7 @@ export default async function BiayaPage({
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-xs text-slate-500">
+        <div className="flex items-center justify-between border-t border-line px-4 py-3 text-xs text-slate-500">
           <span>
             {hasil.length === 0
               ? "0 data"
@@ -211,7 +211,7 @@ export default async function BiayaPage({
           </span>
           <span className="flex items-center gap-2">
             {halaman > 1 && (
-              <Link href={nomor(halaman - 1)} className="rounded-md border border-slate-200 px-2 py-1">
+              <Link href={nomor(halaman - 1)} className="rounded-md border border-line px-2 py-1">
                 Sebelumnya
               </Link>
             )}
@@ -219,7 +219,7 @@ export default async function BiayaPage({
               {halaman} / {totalHalaman}
             </span>
             {halaman < totalHalaman && (
-              <Link href={nomor(halaman + 1)} className="rounded-md border border-slate-200 px-2 py-1">
+              <Link href={nomor(halaman + 1)} className="rounded-md border border-line px-2 py-1">
                 Berikutnya
               </Link>
             )}

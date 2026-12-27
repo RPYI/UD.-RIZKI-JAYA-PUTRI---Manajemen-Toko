@@ -36,7 +36,7 @@ export function HapusBiayaButton({ id, label }: { id: string; label: string }) {
 
       {tanya && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+          <div className="w-full max-w-sm rounded-xl bg-surface p-5 shadow-xl">
             <h3 className="text-sm font-semibold text-slate-900">Hapus biaya operasional?</h3>
             <p className="mt-1 text-xs text-slate-500">
               Data biaya {label} akan dihapus permanen dari data lokal.
@@ -44,7 +44,7 @@ export function HapusBiayaButton({ id, label }: { id: string; label: string }) {
             <div className="mt-4 flex justify-end gap-2">
               <button
                 onClick={() => setTanya(false)}
-                className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="h-9 rounded-lg border border-line px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>

@@ -15,7 +15,7 @@ export default async function AksesDitolakPage({
   const { dari } = await searchParams;
 
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+    <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-xl border border-line bg-surface p-8 text-center shadow-sm">
       <ShieldAlert className="size-10 text-rose-500" />
       <p className="text-sm font-medium text-rose-600">403</p>
       <h1 className="text-xl font-semibold text-slate-900">Akses Ditolak</h1>

@@ -28,7 +28,7 @@ interface Baris {
 }
 
 const LABEL_PRODUK = "Produk";
-const kelas = "h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800 focus:outline-none";
+const kelas = "h-9 rounded-lg border border-line bg-surface px-2.5 text-xs text-slate-800 focus:outline-none";
 
 const INFO: Record<JenisForm, { tombol: string; qty: string; harga: boolean }> = {
   pembelian: { tombol: "Simpan Pembelian", qty: "Qty", harga: true },
@@ -107,7 +107,7 @@ export function FormDokumen({
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="space-y-4 rounded-xl border border-line bg-surface p-4 shadow-sm">
       <div className="grid gap-3 sm:grid-cols-4">
         <label className="space-y-1">
           <span className="text-[11px] font-medium text-slate-500">Tanggal</span>

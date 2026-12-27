@@ -27,7 +27,7 @@ export function TombolBayar({
   const [jumlah, setJumlah] = useState(String(sisa));
   const [metode, setMetode] = useState("transfer");
   const [catatan, setCatatan] = useState("");
-  const kelas = "h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:outline-none";
+  const kelas = "h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-sm text-slate-800 focus:outline-none";
 
   function bayar() {
     start(async () => {
@@ -52,14 +52,14 @@ export function TombolBayar({
     <>
       <button
         onClick={() => setBuka(true)}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
       >
         <Wallet className="size-3.5" /> Bayar
       </button>
 
       {buka && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm space-y-3 rounded-xl bg-white p-5 shadow-xl">
+          <div className="w-full max-w-sm space-y-3 rounded-xl bg-surface p-5 shadow-xl">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">Bayar {label}</h3>
               <p className="mt-0.5 text-xs text-slate-500">Sisa tagihan Rp {rp.format(sisa)}</p>
@@ -93,7 +93,7 @@ export function TombolBayar({
             <div className="flex justify-end gap-2 pt-1">
               <button
                 onClick={() => setBuka(false)}
-                className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="h-9 rounded-lg border border-line px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>

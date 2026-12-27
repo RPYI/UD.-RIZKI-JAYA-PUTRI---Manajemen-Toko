@@ -24,7 +24,7 @@ export function FormSederhana({
   const [jumlah, setJumlah] = useState("");
   const [jatuhTempo, setJatuhTempo] = useState("");
   const [catatan, setCatatan] = useState("");
-  const kelas = "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none";
+  const kelas = "h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-slate-800 focus:outline-none";
 
   function simpan() {
     start(async () => {
@@ -47,7 +47,7 @@ export function FormSederhana({
   }
 
   return (
-    <div className="max-w-2xl space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="max-w-2xl space-y-4 rounded-xl border border-line bg-surface p-5 shadow-sm">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1">
           <span className="text-xs font-medium text-slate-600">{labelPihak} *</span>

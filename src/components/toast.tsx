@@ -38,8 +38,8 @@ export function Toaster() {
           className={
             "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium shadow-lg " +
             (t.jenis === "sukses"
-              ? "border-emerald-200 bg-white text-emerald-700"
-              : "border-red-200 bg-white text-red-700")
+              ? "border-emerald-200 bg-surface text-emerald-700"
+              : "border-red-200 bg-surface text-red-700")
           }
         >
           {t.jenis === "sukses" ? (
