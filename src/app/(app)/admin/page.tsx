@@ -211,6 +211,38 @@ export default async function AdminPage() {
               </dt>
               <dd className="angka font-semibold tabular-nums">{rupiah(d.cepat.rataTransaksi)}</dd>
             </div>
+            <div className="flex items-center justify-between">
+              <dt className="flex items-center gap-2 text-slate-500">
+                <Wallet className="size-4" /> Biaya operasional bulan ini
+              </dt>
+              <dd className="angka font-semibold tabular-nums">{rupiah(d.cepat.biayaBulan)}</dd>
+            </div>
+          </dl>
+          <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <div className="flex justify-between gap-2">
+              <dt>Produk</dt>
+              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.produk}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt>Pelanggan</dt>
+              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.pelanggan}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt>Supplier</dt>
+              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.supplier}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt>Cabang</dt>
+              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.cabang}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt>Kategori produk</dt>
+              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.kategoriProduk}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt>Kategori biaya</dt>
+              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.kategoriBiaya}</dd>
+            </div>
           </dl>
           {d.cepat.produkMenipis.length > 0 && (
             <div className="mt-4 rounded-lg bg-rose-50 p-3">

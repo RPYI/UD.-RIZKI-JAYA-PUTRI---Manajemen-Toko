@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { TableName } from "@/lib/types";
 import { repo } from "@/lib/data";
 import { requireAccess } from "@/lib/auth";
-import { isReadOnly } from "@/lib/rbac";
+import { canManageExpenses, canManageMaster } from "@/lib/permissions";
 
 interface Cfg {
   href: string;
@@ -27,7 +27,7 @@ const AKSES: Record<string, Cfg> = {
   },
   pelanggan: { href: "/master/pelanggan", fields: ["nama", "telepon", "alamat", "catatan"] },
   biaya_operasional: {
-    href: "/transaksi/biaya-operasional",
+    href: "/admin/expenses",
     fields: ["tanggal", "kategori_biaya_id", "cabang_id", "jumlah", "keterangan"],
     angka: ["jumlah"],
   },
@@ -37,7 +37,9 @@ async function cekAkses(table: string): Promise<Cfg & { table: TableName }> {
   const cfg = AKSES[table];
   if (!cfg) throw new Error("Tabel tidak dikenal: " + table);
   const p = await requireAccess(cfg.href);
-  if (isReadOnly(p.role, cfg.href)) throw new Error("Role ini hanya boleh lihat");
+  const boleh =
+    table === "biaya_operasional" ? canManageExpenses(p.role) : canManageMaster(p.role, cfg.href);
+  if (!boleh) throw new Error("Role ini hanya boleh lihat");
   return { ...cfg, table: table as TableName };
 }
 
@@ -74,7 +76,7 @@ export async function simpanRow(table: string, formData: FormData) {
     await r.update(cfg.table, id, data);
   } else {
     const baru = table.slice(0, 3) + "-" + Date.now().toString(36);
-    await r.insert(cfg.table, { id: baru, ...data });
+    await r.create(cfg.table, { id: baru, ...data });
   }
   revalidatePath(cfg.href);
 }

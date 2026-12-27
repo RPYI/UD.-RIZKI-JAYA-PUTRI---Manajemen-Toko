@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Download, Pencil, Plus, Printer, Search, Trash2, X } from "lucide-react";
 import { hapusBanyak, hapusRow, simpanRow } from "@/lib/actions/crud";
 import { rupiah } from "@/lib/utils";
+import { toast } from "@/components/toast";
 
 export interface Kolom {
   key: string;
@@ -64,6 +65,7 @@ export function CrudManager({
   const [halaman, setHalaman] = useState(1);
   const [terpilih, setTerpilih] = useState<Set<string>>(new Set());
   const [modal, setModal] = useState<Baris | null>(null);
+  const [konfirmasi, setKonfirmasi] = useState<string[] | null>(null);
   const [pending, start] = useTransition();
 
   const hasil = useMemo(() => {
@@ -128,27 +130,33 @@ export function CrudManager({
     start(async () => {
       try {
         await simpanRow(table, fd);
+        toast(modal?.id ? "Perubahan tersimpan" : "Data baru tersimpan");
         setModal(null);
         setTerpilih(new Set());
         router.refresh();
       } catch (e) {
-        alert(e instanceof Error ? e.message : "Gagal menyimpan");
+        toast(e instanceof Error ? e.message : "Gagal menyimpan", "gagal");
       }
     });
   }
 
   function hapus(ids: string[]) {
     if (ids.length === 0) return;
-    const pesan = ids.length === 1 ? "Hapus data ini?" : "Hapus " + ids.length + " data terpilih?";
-    if (!confirm(pesan)) return;
+    setKonfirmasi(ids);
+  }
+
+  function jalankanHapus() {
+    const ids = konfirmasi ?? [];
     start(async () => {
       try {
         if (ids.length === 1) await hapusRow(table, ids[0]);
         else await hapusBanyak(table, ids);
+        toast(ids.length === 1 ? "Data dihapus" : ids.length + " data dihapus");
+        setKonfirmasi(null);
         setTerpilih(new Set());
         router.refresh();
       } catch (e) {
-        alert(e instanceof Error ? e.message : "Gagal menghapus");
+        toast(e instanceof Error ? e.message : "Gagal menghapus", "gagal");
       }
     });
   }
@@ -380,6 +388,35 @@ export function CrudManager({
           </button>
         </div>
       </div>
+
+      {/* dialog konfirmasi hapus */}
+      {konfirmasi && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+            <h3 className="text-sm font-semibold text-slate-900">
+              {konfirmasi.length === 1 ? "Hapus data ini?" : "Hapus " + konfirmasi.length + " data terpilih?"}
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Data yang dihapus tidak bisa dikembalikan dari halaman ini.
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                onClick={() => setKonfirmasi(null)}
+                className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                onClick={jalankanHapus}
+                disabled={pending}
+                className="h-9 rounded-lg bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                {pending ? "Menghapus..." : "Hapus"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* modal form */}
       {modal !== null && (

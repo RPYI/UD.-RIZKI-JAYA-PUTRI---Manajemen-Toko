@@ -48,7 +48,7 @@ export const localRepo: Repo = {
     return row ? (structuredClone(row) as T) : null;
   },
 
-  async insert<T = Row>(table: TableName, row: Record<string, unknown>) {
+  async create<T = Row>(table: TableName, row: Record<string, unknown>) {
     const db = await load();
     const created = { id: randomUUID(), created_at: new Date().toISOString(), ...row };
     rows(db, table).push(created);
@@ -73,6 +73,11 @@ export const localRepo: Repo = {
     if (i === -1) return;
     list.splice(i, 1);
     await save(db);
+  },
+
+  async resetSeed() {
+    cache = structuredClone(SEED) as unknown as Db;
+    await save(cache);
   },
 
   async listStok(cabangId?: string): Promise<Stok[]> {

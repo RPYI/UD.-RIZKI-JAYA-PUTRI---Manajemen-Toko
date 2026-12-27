@@ -38,6 +38,10 @@ export async function ringkas() {
     cabang,
     profiles,
     targetSetting,
+    biaya,
+    kategoriProduk,
+    kategoriBiaya,
+    supplier,
   ] = await Promise.all([
     r.list<Produk>("produk"),
     r.listStok(),
@@ -54,6 +58,10 @@ export async function ringkas() {
     r.list<Cabang>("cabang"),
     r.list<Profile>("profiles"),
     r.getSetting<number>("target_omzet"),
+    r.list<{ id: string; tanggal: string; jumlah: number; cabang_id: string }>("biaya_operasional"),
+    r.list("kategori_produk"),
+    r.list("kategori_biaya"),
+    r.list("supplier"),
   ]);
 
   const hariIni = new Date().toISOString().slice(0, 10);
@@ -130,6 +138,9 @@ export async function ringkas() {
 
   const returBulan = retur.filter((x) => x.tanggal.startsWith(bulanIni)).length;
 
+  const biayaBulanIni = biaya.filter((x) => String(x.tanggal).startsWith(bulanIni));
+  const totalBiayaBulan = jumlah(biayaBulanIni.map((x) => x.jumlah));
+
   return {
     kpi: {
       omzetHari,
@@ -152,6 +163,7 @@ export async function ringkas() {
       antreanRestock: menipis.length,
       returBulan,
       opname: opname.length,
+      biayaBulan: totalBiayaBulan,
       alert: menipis.length + hutangTempo,
     },
     cepat: {
@@ -159,6 +171,16 @@ export async function ringkas() {
       pelanggan: pelanggan.length,
       rataTransaksi: trxHari.length > 0 ? Math.round(omzetHari / trxHari.length) : 0,
       produkMenipis: menipis.slice(0, 5).map((p) => p.nama),
+      biayaBulan: totalBiayaBulan,
+      biayaJumlah: biayaBulanIni.length,
+      master: {
+        produk: produk.length,
+        pelanggan: pelanggan.length,
+        supplier: supplier.length,
+        cabang: cabang.length,
+        kategoriProduk: kategoriProduk.length,
+        kategoriBiaya: kategoriBiaya.length,
+      },
     },
   };
 }

@@ -27,7 +27,7 @@ export const supabaseRepo: Repo = {
     return unwrap(res, `get ${table}`) as T | null;
   },
 
-  async insert<T = Row>(table: TableName, row: Record<string, unknown>) {
+  async create<T = Row>(table: TableName, row: Record<string, unknown>) {
     const res = await (await db()).from(table).insert(row).select().single();
     return unwrap(res, `insert ${table}`) as T;
   },
@@ -40,6 +40,10 @@ export const supabaseRepo: Repo = {
   async remove(table: TableName, id: string) {
     const res = await (await db()).from(table).delete().eq("id", id);
     if (res.error) throw new Error(`remove ${table}: ${res.error.message}`);
+  },
+
+  async resetSeed() {
+    throw new Error("resetSeed hanya untuk mode local");
   },
 
   async listStok(cabangId?: string): Promise<Stok[]> {

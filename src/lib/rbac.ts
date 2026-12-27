@@ -40,7 +40,7 @@ export const MENU: MenuGroup[] = [
       { label: "Saldo Awal Piutang", href: "/transaksi/saldo-awal-piutang", roles: ["owner", "keuangan"] },
       { label: "Saldo Awal Stok", href: "/transaksi/saldo-awal-stok", roles: ["owner", "gudang"] },
       { label: "Penyesuaian Stok", href: "/transaksi/penyesuaian-stok", roles: ["owner", "gudang"] },
-      { label: "Biaya Operasional", href: "/transaksi/biaya-operasional", roles: ["owner", "keuangan"] },
+      { label: "Biaya Operasional", href: "/admin/expenses", roles: ["owner", "keuangan"] },
       { label: "Kasir (POS)", href: "/transaksi/kasir", roles: ["owner", "kasir", "supervisor"] },
     ],
   },

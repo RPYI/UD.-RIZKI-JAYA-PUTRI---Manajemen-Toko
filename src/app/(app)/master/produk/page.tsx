@@ -2,7 +2,8 @@ import { CrudManager } from "@/components/crud-manager";
 import { PageHeader } from "@/components/page-header";
 import { requireAccess } from "@/lib/auth";
 import { repo } from "@/lib/data";
-import { CAN_SEE_COST, isReadOnly } from "@/lib/rbac";
+import { isReadOnly } from "@/lib/rbac";
+import { canViewCost } from "@/lib/permissions";
 import type { KategoriProduk } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const p = await requireAccess("/master/produk");
   const ro = isReadOnly(p.role, "/master/produk");
-  const lihatHpp = CAN_SEE_COST.includes(p.role);
+  const lihatHpp = canViewCost(p.role);
   const r = repo();
   const [rows, kategori] = await Promise.all([
     r.list("produk"),

@@ -1,0 +1,7 @@
+✅ CRUD nyata: kontrak data, adapter local, izin role, biaya operasional berbasis route
+
+- contracts.ts + local/crudStore.ts (list/create/update/remove/resetSeed)
+- permissions.ts: canViewCost/canManageMaster/canManageExpenses
+- toast + dialog konfirmasi di CrudManager dan hapus biaya
+- /admin/expenses, /new, /[id]/edit + redirect path lama
+- dashboard: biaya bulan ini + jumlah master data dinamis

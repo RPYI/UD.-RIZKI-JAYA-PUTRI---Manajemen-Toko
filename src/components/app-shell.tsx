@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { logout, pilihCabangForm } from "@/lib/actions/auth";
 import type { AlertItem } from "@/lib/alert";
+import { Toaster } from "@/components/toast";
 import type { MenuGroup } from "@/lib/rbac";
 import { ROLE_LABEL } from "@/lib/rbac";
 import type { Cabang, Role } from "@/lib/types";
@@ -286,6 +287,7 @@ export function AppShell({
 
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </div>
+      <Toaster />
     </div>
   );
 }
