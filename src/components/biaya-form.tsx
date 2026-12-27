@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { AlertCircle, Save } from "lucide-react";
 import { simpanBiaya, type FormState } from "@/lib/actions/biaya";
+import { CurrencyInput } from "@/components/currency-input";
 
 export interface Opsi {
   value: string;
@@ -74,22 +75,7 @@ export function BiayaForm({
           <label htmlFor="jumlah" className="text-xs font-medium text-slate-600">
             Jumlah (Rp) *
           </label>
-          <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-ink-muted">
-              Rp
-            </span>
-            <input
-              id="jumlah"
-              name="jumlah"
-              type="number"
-              min={1}
-              step={1}
-              defaultValue={a.jumlah > 0 ? a.jumlah : ""}
-              required
-              placeholder="15000"
-              className={kelasInput + " angka pl-9 tabular-nums"}
-            />
-          </div>
+          <CurrencyInput id="jumlah" name="jumlah" nilai={a.jumlah} wajib />
         </div>
 
         <div className="space-y-1">

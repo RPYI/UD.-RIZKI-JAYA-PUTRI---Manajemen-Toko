@@ -63,7 +63,8 @@ export default async function AdminPage() {
   const d = await ringkas();
   const maxGrafik = Math.max(...d.grafik.map((g) => g.total), 0);
 
-  const kpi = [
+  // KPI dipilih per role: kasir & supervisor tidak dapat metrik hutang/piutang/margin.
+  const kpiSemua = [
     {
       label: "Omzet Hari Ini",
       nilai: rupiah(d.kpi.omzetHari),
@@ -105,6 +106,42 @@ export default async function AdminPage() {
       redup: "text-red-100",
     },
   ];
+  const kpiRingkas = [
+    kpiSemua[0],
+    {
+      label: "Transaksi Hari Ini",
+      nilai: String(d.kpi.trxHari),
+      sub: "nota tercatat hari ini",
+      ikon: ReceiptText,
+      kartu: "bg-linear-to-br from-slate-600 to-slate-800 text-white",
+      redup: "text-slate-200",
+    },
+    {
+      label: "Stok Menipis",
+      nilai: String(d.kpi.stokMenipis),
+      sub: "dari " + d.kpi.totalProduk + " produk aktif",
+      ikon: PackageX,
+      kartu: "bg-linear-to-br from-accent-strong to-accent-deeper text-white",
+      redup: "text-red-100",
+    },
+    {
+      label: "Produk Aktif",
+      nilai: String(d.cepat.produkAktif),
+      sub: "produk siap dijual",
+      ikon: Boxes,
+      kartu: "bg-linear-to-br from-slate-500 to-slate-700 text-white",
+      redup: "text-slate-200",
+    },
+    {
+      label: "Rata-rata Transaksi",
+      nilai: rupiah(d.cepat.rataTransaksi),
+      sub: "nilai nota rata-rata",
+      ikon: Wallet,
+      kartu: "bg-linear-to-br from-accent-deeper to-brand-ink text-white",
+      redup: "text-red-100",
+    },
+  ];
+  const kpi = lihatModal ? kpiSemua : kpiRingkas;
 
   return (
     <div className="space-y-5">
@@ -209,12 +246,14 @@ export default async function AdminPage() {
               </dt>
               <dd className="angka font-semibold tabular-nums">{rupiah(d.cepat.rataTransaksi)}</dd>
             </div>
-            <div className="flex items-center justify-between">
-              <dt className="flex items-center gap-2 text-slate-500">
-                <Wallet className="size-4" /> Biaya operasional bulan ini
-              </dt>
-              <dd className="angka font-semibold tabular-nums">{rupiah(d.cepat.biayaBulan)}</dd>
-            </div>
+            {lihatModal && (
+              <div className="flex items-center justify-between">
+                <dt className="flex items-center gap-2 text-slate-500">
+                  <Wallet className="size-4" /> Biaya operasional bulan ini
+                </dt>
+                <dd className="angka font-semibold tabular-nums">{rupiah(d.cepat.biayaBulan)}</dd>
+              </div>
+            )}
           </dl>
           <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3 text-xs text-slate-500">
             <div className="flex justify-between gap-2">

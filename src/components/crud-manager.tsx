@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Download, Pencil, Plus, Printer, Search, Tra
 import { hapusBanyak, hapusRow, simpanRow } from "@/lib/actions/crud";
 import { rupiah } from "@/lib/utils";
 import { toast } from "@/components/toast";
+import { CurrencyInput } from "@/components/currency-input";
 
 export interface Kolom {
   key: string;
@@ -23,28 +24,6 @@ export interface Field {
   opsi?: { value: string; label: string }[];
   /** teks bantuan kecil di bawah input */
   bantuan?: string;
-}
-
-/** Field nominal rupiah: format ribuan otomatis, nilai mentah dikirim lewat input hidden. */
-function InputRupiah({ id, name, nilai, wajib }: { id: string; name: string; nilai: string; wajib?: boolean }) {
-  const [teks, setTeks] = useState(() => (nilai ? new Intl.NumberFormat("id-ID").format(Number(nilai) || 0) : ""));
-  const mentah = teks.replace(/[^0-9]/g, "");
-  return (
-    <>
-      <div className="relative">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-ink-muted">Rp</span>
-        <input
-          id={id}
-          inputMode="numeric"
-          value={teks}
-          onChange={(e) => setTeks(e.target.value.replace(/[^0-9]/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, "."))}
-          required={wajib}
-          className="angka h-9 w-full rounded-lg border border-line pl-8 pr-3 text-right text-sm tabular-nums focus:border-brand focus:outline-none"
-        />
-      </div>
-      <input type="hidden" name={name} value={mentah} />
-    </>
-  );
 }
 
 const POLA_RUPIAH = /(harga|hpp|nominal|jumlah|tarif|saldo|biaya|target|diskon|modal|limit)/i;
@@ -581,7 +560,7 @@ export function CrudManager({
                         ))}
                       </select>
                     ) : rupiah ? (
-                      <InputRupiah id={"f-" + f.key} name={f.key} nilai={isi} wajib={f.wajib} />
+                      <CurrencyInput id={"f-" + f.key} name={f.key} nilai={isi} wajib={f.wajib} />
                     ) : (
                       <input
                         id={"f-" + f.key}

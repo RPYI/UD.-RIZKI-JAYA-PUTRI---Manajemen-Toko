@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Bell,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Database,
@@ -79,6 +80,7 @@ export function AppShell({
   const [lipat, setLipat] = useState(false);
   const [bukaHp, setBukaHp] = useState(false);
   const [bukaNotif, setBukaNotif] = useState(false);
+  const [tutup, setTutup] = useState<Record<string, boolean>>({});
   const [jam, setJam] = useState("");
   const jejak = jejakMenu(menu, pathname);
 
@@ -112,14 +114,28 @@ export function AppShell({
     <nav aria-label="Menu utama" className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-4">
       {menu.map((g) => {
         const Ikon = IKON[g.label] ?? Database;
+        const adaAktif = g.items.some(
+          (i) => pathname === i.href || pathname.startsWith(i.href + "/"),
+        );
+        const terlipat = Boolean(tutup[g.label]) && !adaAktif;
         return (
           <div key={g.label} className="space-y-0.5">
             {!lipat && (
-              <p className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-blue-100/80">
-                <Ikon className="size-3" /> {g.label}
-              </p>
+              <button
+                type="button"
+                onClick={() => setTutup((v) => ({ ...v, [g.label]: !v[g.label] }))}
+                aria-expanded={!terlipat}
+                className="flex w-full items-center gap-1.5 rounded-md px-2 pb-1 pt-0.5 text-left text-[11px] font-semibold uppercase tracking-wide text-blue-100/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              >
+                <Ikon className="size-3 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{g.label}</span>
+                <ChevronDown
+                  className={cn("size-3 shrink-0 transition-transform", terlipat && "-rotate-90")}
+                />
+              </button>
             )}
-            {g.items.map((i) => {
+            {(lipat || !terlipat) &&
+              g.items.map((i) => {
               const aktif = pathname === i.href || pathname.startsWith(i.href + "/");
               return (
                 <Link

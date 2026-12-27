@@ -85,11 +85,12 @@ export function LaporanTabel({
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted shadow-[inset_0_-1px_0_0_var(--color-line)]">
             <tr>
-              {kolom.map((k) => (
+              {kolom.map((k, ki) => (
                 <th
                   key={k.key}
                   className={
                     "whitespace-nowrap px-3 py-3 font-semibold " +
+                    (ki === 0 ? "sticky left-0 z-20 bg-slate-50 shadow-[inset_-1px_0_0_0_var(--color-line)] " : "") +
                     (k.align === "right" || k.format === "rupiah" || k.format === "angka" ? "text-right" : "")
                   }
                 >
@@ -108,10 +109,11 @@ export function LaporanTabel({
             )}
             {baris.map((r, i) => (
               <tr key={i} className="h-row hover:bg-slate-50">
-                {kolom.map((k) => (
+                {kolom.map((k, ki) => (
                   <td
                     key={k.key}
                     className={
+                      (ki === 0 ? "sticky left-0 z-10 bg-surface " : "") +
                       "px-3 py-3 " +
                       (k.format === "rupiah" || k.format === "angka"
                         ? "angka whitespace-nowrap text-right tabular-nums "
