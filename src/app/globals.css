@@ -211,3 +211,19 @@ body {
     display: table-header-group;
   }
 }
+
+/* Scrollbar tipis untuk area menu sidebar */
+.scrollbar-tipis {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+.scrollbar-tipis::-webkit-scrollbar {
+  width: 6px;
+}
+.scrollbar-tipis::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.scrollbar-tipis::-webkit-scrollbar-track {
+  background: transparent;
+}

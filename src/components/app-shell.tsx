@@ -80,7 +80,12 @@ export function AppShell({
   const [lipat, setLipat] = useState(false);
   const [bukaHp, setBukaHp] = useState(false);
   const [bukaNotif, setBukaNotif] = useState(false);
-  const [tutup, setTutup] = useState<Record<string, boolean>>({});
+  const [tutup, setTutup] = useState<Record<string, boolean>>(() => {
+    // grup panjang (mis. Laporan & Keuangan) default terlipat supaya menu ringkas
+    const awal: Record<string, boolean> = {};
+    for (const g of menu) if (g.items.length > 5) awal[g.label] = true;
+    return awal;
+  });
   const [jam, setJam] = useState("");
   const jejak = jejakMenu(menu, pathname);
 
@@ -111,7 +116,7 @@ export function AppShell({
   }, []);
 
   const sidebar = (
-    <nav aria-label="Menu utama" className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-4">
+    <nav aria-label="Menu utama" className="scrollbar-tipis flex flex-1 flex-col gap-3 overflow-y-auto px-3 pb-16 pt-4">
       {menu.map((g) => {
         const Ikon = IKON[g.label] ?? Database;
         const adaAktif = g.items.some(
@@ -156,7 +161,11 @@ export function AppShell({
                     <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-accent-strong" />
                   )}
                   <Ikon className="size-4 shrink-0" />
-                  {!lipat && <span className="truncate">{i.label}</span>}
+                  {!lipat && (
+                    <span className="truncate" title={i.label}>
+                      {i.label}
+                    </span>
+                  )}
                   {lipat && (
                     <span className="pointer-events-none absolute left-full z-50 ml-2 hidden whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white shadow-lg group-hover:block">
                       {i.label}
@@ -208,7 +217,7 @@ export function AppShell({
       >
         {kepalaSidebar}
         {sidebar}
-        <p className="px-3 pb-3 text-[10px] text-blue-200/70">
+        <p className="px-3 pb-4 pt-2 text-[10px] text-blue-200/70">
           {lipat ? "v1" : "Panel internal - v1"}
         </p>
       </aside>
@@ -256,13 +265,13 @@ export function AppShell({
               <Link href="/admin" className="hover:text-brand">
                 Beranda
               </Link>
-              {jejak.grup && (
+              {jejak.grup && jejak.grup !== jejak.label && (
                 <>
                   <span aria-hidden>/</span>
-                  <span>{jejak.grup}</span>
+                  <span className="truncate">{jejak.grup}</span>
                 </>
               )}
-              {jejak.grup && (
+              {jejak.label !== "Dasbor" && (
                 <>
                   <span aria-hidden>/</span>
                   <span className="truncate font-medium text-slate-700">{jejak.label}</span>
@@ -273,7 +282,7 @@ export function AppShell({
           </div>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-            <div className="hidden items-center gap-2 text-[11px] text-ink-muted lg:flex">
+            <div className="hidden items-center gap-2.5 whitespace-nowrap text-[11px] text-ink-muted xl:flex">
               <span
                 className={cn(
                   "flex items-center gap-1 rounded-full px-2 py-0.5 font-medium",
@@ -346,16 +355,31 @@ export function AppShell({
               </form>
             )}
 
-            <div className="hidden text-right md:block">
-              <p className="max-w-36 truncate text-xs font-medium text-slate-900">{nama}</p>
-              <Badge className="mt-0.5 bg-blue-50 text-[10px] text-brand hover:bg-blue-50">
-                {ROLE_LABEL[role]}
-              </Badge>
+            <div className="hidden min-w-0 items-center gap-2 whitespace-nowrap md:flex">
+              <span
+                aria-hidden
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white"
+              >
+                {(nama || "?").trim().charAt(0).toUpperCase()}
+              </span>
+              <span className="min-w-0 max-w-32">
+                <span className="block truncate text-xs font-medium text-slate-900">{nama}</span>
+                <Badge className="mt-0.5 bg-blue-50 text-[10px] text-brand hover:bg-blue-50">
+                  {ROLE_LABEL[role]}
+                </Badge>
+              </span>
             </div>
-            <Badge className="bg-blue-50 text-brand md:hidden">{ROLE_LABEL[role]}</Badge>
+            <Badge className="shrink-0 bg-blue-50 text-brand md:hidden">{ROLE_LABEL[role]}</Badge>
 
-            <form action={logout}>
-              <Button variant="ghost" size="icon" type="submit" aria-label="Keluar">
+            <form action={logout} className="ml-1 border-l border-line pl-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                type="submit"
+                aria-label="Keluar"
+                title="Keluar"
+                className="text-slate-500 hover:bg-red-50 hover:text-accent-strong"
+              >
                 <LogOut />
               </Button>
             </form>

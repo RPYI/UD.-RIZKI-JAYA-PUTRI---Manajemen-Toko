@@ -34,25 +34,143 @@ function Ring({
   const isi = Math.max(0, Math.min(persen, 100));
   return (
     <div className="flex items-center gap-4">
-      <svg viewBox="0 0 84 84" className="size-20 shrink-0 -rotate-90">
-        <circle cx="42" cy="42" r={r} fill="none" stroke="var(--color-line)" strokeWidth="9" />
-        <circle
-          cx="42"
-          cy="42"
-          r={r}
-          fill="none"
-          stroke={warna}
-          strokeWidth="9"
-          strokeLinecap="round"
-          strokeDasharray={keliling}
-          strokeDashoffset={keliling - (keliling * isi) / 100}
-        />
-      </svg>
-      <div className="min-w-0">
-        <p className="text-xs text-slate-500">{label}</p>
-        <p className="angka text-2xl font-semibold tabular-nums text-slate-900">{persen}%</p>
-        <p className="truncate text-[11px] text-slate-500">{detail}</p>
+      <div className="relative size-24 shrink-0">
+        <svg viewBox="0 0 84 84" className="-rotate-90" role="img" aria-label={label + " " + persen + "%"}>
+          <circle cx="42" cy="42" r={r} fill="none" stroke="var(--color-line)" strokeWidth="9" />
+          <circle
+            cx="42"
+            cy="42"
+            r={r}
+            fill="none"
+            stroke={warna}
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeDasharray={keliling}
+            strokeDashoffset={keliling - (keliling * isi) / 100}
+            className="transition-[stroke-dashoffset] duration-500"
+          />
+        </svg>
+        <span className="angka absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums text-slate-900">
+          {Math.round(persen)}%
+        </span>
       </div>
+      <div className="min-w-0">
+        <p className="text-xs text-ink-muted">{label}</p>
+        <p className="mt-0.5 truncate text-[11px] text-slate-500" title={detail}>
+          {detail}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function GrafikTujuhHari({
+  data,
+  max,
+}: {
+  data: { tgl: string; label: string; total: number }[];
+  max: number;
+}) {
+  const W = 700;
+  const H = 200;
+  const kiri = 8;
+  const kanan = 8;
+  const atas = 22;
+  const bawah = 30;
+  const areaL = kiri;
+  const areaR = W - kanan;
+  const areaT = atas;
+  const areaB = H - bawah;
+  const banyak = data.length || 1;
+  const lebarSlot = (areaR - areaL) / banyak;
+  const lebarBar = Math.min(lebarSlot * 0.56, 52);
+  const skala = (nilai: number) => areaB - (nilai / (max || 1)) * (areaB - areaT);
+
+  return (
+    <div className="relative mt-3">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-48 w-full"
+        role="img"
+        aria-label="Grafik batang omzet 7 hari terakhir"
+      >
+        <defs>
+          <linearGradient id="grad-bar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-brand)" />
+            <stop offset="100%" stopColor="var(--color-brand-deep)" />
+          </linearGradient>
+        </defs>
+
+        {/* garis bantu + baseline */}
+        {[0, 0.5, 1].map((f) => {
+          const y = areaT + f * (areaB - areaT);
+          return (
+            <line
+              key={f}
+              x1={areaL}
+              y1={y}
+              x2={areaR}
+              y2={y}
+              stroke="var(--color-line)"
+              strokeWidth={f === 1 ? 1.5 : 1}
+              strokeDasharray={f === 1 ? undefined : "4 4"}
+            />
+          );
+        })}
+
+        {max > 0 &&
+          data.map((g, i) => {
+            const x = areaL + i * lebarSlot + (lebarSlot - lebarBar) / 2;
+            const y = skala(g.total);
+            const tinggi = Math.max(areaB - y, 0);
+            return (
+              <g key={g.tgl}>
+                <rect
+                  x={x}
+                  y={y}
+                  width={lebarBar}
+                  height={tinggi}
+                  rx={4}
+                  fill="url(#grad-bar)"
+                  className="transition-opacity hover:opacity-80"
+                >
+                  <title>{g.label + ": " + rupiah(g.total)}</title>
+                </rect>
+                {g.total > 0 && (
+                  <text
+                    x={x + lebarBar / 2}
+                    y={Math.max(y - 5, areaT)}
+                    textAnchor="middle"
+                    className="angka fill-slate-500 text-[9px]"
+                  >
+                    {rupiah(g.total)}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+        {data.map((g, i) => (
+          <text
+            key={"x-" + g.tgl}
+            x={areaL + i * lebarSlot + lebarSlot / 2}
+            y={H - 8}
+            textAnchor="middle"
+            className="fill-slate-500 text-[10px]"
+          >
+            {g.label}
+          </text>
+        ))}
+      </svg>
+
+      {max === 0 && (
+        <div className="pointer-events-none absolute inset-x-0 top-[38%] text-center">
+          <p className="text-xs font-medium text-slate-600">Belum ada penjualan 7 hari terakhir</p>
+          <p className="mt-0.5 text-[11px] text-ink-muted">
+            Garis baseline datar sampai transaksi kasir pertama masuk.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -94,16 +212,16 @@ export default async function AdminPage() {
       nilai: rupiah(d.kpi.sisaPiutang),
       sub: "sisa belum tertagih",
       ikon: ArrowDownUp,
-      kartu: "bg-linear-to-br from-slate-500 to-slate-700 text-white",
-      redup: "text-slate-200",
+      kartu: "bg-linear-to-br from-teal-600 to-teal-800 text-white",
+      redup: "text-teal-100",
     },
     {
       label: "Stok Menipis",
       nilai: String(d.kpi.stokMenipis),
       sub: "dari " + d.kpi.totalProduk + " produk aktif",
       ikon: PackageX,
-      kartu: "bg-linear-to-br from-accent-deeper to-brand-ink text-white",
-      redup: "text-red-100",
+      kartu: "bg-linear-to-br from-brand-deep to-slate-800 text-white",
+      redup: "text-blue-100",
     },
   ];
   const kpiRingkas = [
@@ -129,16 +247,16 @@ export default async function AdminPage() {
       nilai: String(d.cepat.produkAktif),
       sub: "produk siap dijual",
       ikon: Boxes,
-      kartu: "bg-linear-to-br from-slate-500 to-slate-700 text-white",
-      redup: "text-slate-200",
+      kartu: "bg-linear-to-br from-teal-600 to-teal-800 text-white",
+      redup: "text-teal-100",
     },
     {
       label: "Rata-rata Transaksi",
       nilai: rupiah(d.cepat.rataTransaksi),
       sub: "nilai nota rata-rata",
       ikon: Wallet,
-      kartu: "bg-linear-to-br from-accent-deeper to-brand-ink text-white",
-      redup: "text-red-100",
+      kartu: "bg-linear-to-br from-brand-deep to-slate-800 text-white",
+      redup: "text-blue-100",
     },
   ];
   const kpi = lihatModal ? kpiSemua : kpiRingkas;
@@ -157,7 +275,10 @@ export default async function AdminPage() {
         {kpi.map((k) => (
           <div
             key={k.label}
-            className={"relative overflow-hidden rounded-xl border border-line p-4 shadow-sm " + k.kartu}
+            className={
+              "relative flex h-full min-h-32 flex-col overflow-hidden rounded-xl border border-line p-4 shadow-sm " +
+              k.kartu
+            }
           >
             <div className="flex items-start justify-between gap-2">
               <p className="min-h-8 text-xs font-medium leading-tight opacity-90">{k.label}</p>
@@ -165,8 +286,8 @@ export default async function AdminPage() {
                 <k.ikon className="size-4" />
               </span>
             </div>
-            <p className="angka mt-2 text-2xl font-semibold leading-tight tabular-nums">{k.nilai}</p>
-            <p className={"mt-1 text-[11px] " + k.redup}>{k.sub}</p>
+            <p className="angka mt-auto text-2xl font-semibold leading-tight tabular-nums">{k.nilai}</p>
+            <p className={"mt-1 truncate text-[11px] " + k.redup}>{k.sub}</p>
           </div>
         ))}
       </div>
@@ -177,34 +298,49 @@ export default async function AdminPage() {
           <h3 className="text-sm font-semibold text-slate-800">Performa per Cabang</h3>
           <ul className="mt-3 space-y-2.5">
             {d.perCabang.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-3 border-b border-line pb-2 last:border-0 last:pb-0">
+              <li
+                key={c.id}
+                className="flex items-center justify-between gap-3 border-b border-line pb-2.5 last:border-0 last:pb-0"
+              >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-slate-800">{c.nama}</p>
-                  <p className="text-[11px] text-slate-500">
-                    {c.trxHari} transaksi hari ini - bulan {rupiah(c.omzetBulan)}
+                  <p className="mt-0.5 text-[11px] text-ink-muted">
+                    omzet bulan {rupiah(c.omzetBulan)}
                   </p>
                 </div>
-                <p className="angka shrink-0 text-sm font-semibold tabular-nums text-slate-900">
-                  {rupiah(c.omzetHari)}
-                </p>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium tabular-nums text-brand">
+                    {c.trxHari} trx
+                  </span>
+                  <p className="angka w-28 text-right text-sm font-semibold tabular-nums text-slate-900">
+                    {rupiah(c.omzetHari)}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
 
-          <h3 className="mt-5 text-sm font-semibold text-slate-800">Performa Staf Kasir</h3>
-          <ul className="mt-3 space-y-2">
-            {d.perStaf.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm text-slate-700">{s.nama}</p>
-                  <p className="text-[11px] text-slate-500">{s.trx} transaksi</p>
-                </div>
-                <p className="angka shrink-0 text-sm font-medium tabular-nums text-slate-800">
-                  {rupiah(s.omzet)}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-5 border-t border-line pt-4">
+            <h3 className="text-sm font-semibold text-slate-800">Performa Staf Kasir</h3>
+            <ul className="mt-3 space-y-2.5">
+              {d.perStaf.map((s) => (
+                <li
+                  key={s.id}
+                  className="flex items-center justify-between gap-3 border-b border-line pb-2.5 last:border-0 last:pb-0"
+                >
+                  <p className="min-w-0 flex-1 truncate text-sm text-slate-700">{s.nama}</p>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-600">
+                      {s.trx} trx
+                    </span>
+                    <p className="angka w-28 text-right text-sm font-medium tabular-nums text-slate-800">
+                      {rupiah(s.omzet)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section className="space-y-4 rounded-xl border border-line bg-surface p-4 shadow-sm">
@@ -255,38 +391,35 @@ export default async function AdminPage() {
               </div>
             )}
           </dl>
-          <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3 text-xs text-slate-500">
-            <div className="flex justify-between gap-2">
-              <dt>Produk</dt>
-              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.produk}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt>Pelanggan</dt>
-              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.pelanggan}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt>Supplier</dt>
-              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.supplier}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt>Cabang</dt>
-              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.cabang}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt>Kategori produk</dt>
-              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.kategoriProduk}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt>Kategori biaya</dt>
-              <dd className="angka font-medium tabular-nums text-slate-800">{d.cepat.master.kategoriBiaya}</dd>
-            </div>
+
+          <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line text-xs">
+            {[
+              { label: "Produk", nilai: d.cepat.master.produk },
+              { label: "Pelanggan", nilai: d.cepat.master.pelanggan },
+              { label: "Supplier", nilai: d.cepat.master.supplier },
+              { label: "Cabang", nilai: d.cepat.master.cabang },
+              { label: "Kategori produk", nilai: d.cepat.master.kategoriProduk },
+              { label: "Kategori biaya", nilai: d.cepat.master.kategoriBiaya },
+            ].map((m) => (
+              <div key={m.label} className="flex items-center justify-between gap-2 bg-surface px-2.5 py-2">
+                <dt className="truncate text-ink-muted">{m.label}</dt>
+                <dd className="angka shrink-0 font-semibold tabular-nums text-slate-800">{m.nilai}</dd>
+              </div>
+            ))}
           </dl>
+
           {d.cepat.produkMenipis.length > 0 && (
-            <div className="mt-4 rounded-lg bg-rose-50 p-3">
-              <p className="flex items-center gap-1.5 text-xs font-medium text-rose-700">
-                <AlertTriangle className="size-3.5" /> Stok perlu restock
+            <div className="mt-4 rounded-lg border border-red-200 bg-rose-50 p-3">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-accent-strong">
+                <AlertTriangle className="size-3.5 shrink-0" /> Stok perlu restock
               </p>
-              <p className="mt-1 text-xs text-rose-600">{d.cepat.produkMenipis.join(", ")}</p>
+              <p className="mt-1 line-clamp-2 text-xs text-red-700">{d.cepat.produkMenipis.join(", ")}</p>
+              <a
+                href="#stok-menipis"
+                className="mt-2 inline-flex h-8 items-center rounded-lg bg-accent-strong px-3 text-xs font-semibold text-white hover:bg-accent-deeper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong/40"
+              >
+                Lihat daftar stok menipis
+              </a>
             </div>
           )}
         </section>
@@ -294,39 +427,12 @@ export default async function AdminPage() {
 
       {/* grafik 7 hari */}
       <section className="rounded-xl border border-line bg-surface p-4 shadow-sm">
-        <div className="flex items-baseline justify-between">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-semibold text-slate-800">Grafik Penjualan 7 Hari</h3>
-          <span className="text-xs text-slate-500">total omzet per hari</span>
+          <span className="text-xs text-ink-muted">total omzet per hari (Rupiah)</span>
         </div>
-        <div className="mt-4 flex h-40 items-end gap-2 sm:gap-4">
-          {d.grafik.map((g) => {
-            const tinggi = maxGrafik > 0 ? Math.max((g.total / maxGrafik) * 100, 3) : 0;
-            return (
-              <div key={g.tgl} className="flex flex-1 flex-col items-center gap-1">
-                <span className="angka text-[10px] text-slate-500">
-                  {g.total > 0 ? rupiah(g.total) : ""}
-                </span>
-                <div className="flex h-28 w-full items-end">
-                  {maxGrafik > 0 ? (
-                    <div
-                      className="w-full rounded-t bg-linear-to-t from-blue-700 to-blue-500"
-                      style={{ height: tinggi + "%" }}
-                      title={g.label + ": " + rupiah(g.total)}
-                    />
-                  ) : (
-                    <div className="h-1.5 w-full rounded-t border border-dashed border-slate-300" />
-                  )}
-                </div>
-                <span className="text-[10px] text-slate-500">{g.label}</span>
-              </div>
-            );
-          })}
-        </div>
-        {maxGrafik === 0 && (
-          <p className="mt-2 text-center text-xs text-slate-500">
-            Belum ada penjualan 7 hari terakhir. Grafik terisi setelah transaksi kasir masuk.
-          </p>
-        )}
+
+        <GrafikTujuhHari data={d.grafik} max={maxGrafik} />
       </section>
 
       {/* strip status operasional */}
@@ -352,7 +458,10 @@ export default async function AdminPage() {
 
       {/* tabel ringkas: stok menipis & hutang jatuh tempo */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="overflow-x-auto rounded-xl border border-line bg-surface shadow-sm">
+        <section
+          id="stok-menipis"
+          className="scroll-mt-20 overflow-x-auto rounded-xl border border-line bg-surface shadow-sm"
+        >
           <h3 className="flex items-center gap-1.5 border-b border-line px-4 py-3 text-sm font-semibold text-slate-800">
             <PackageX className="size-4 text-accent-strong" /> Stok Menipis
           </h3>
