@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Download, Pencil, Plus, Printer, Search, Trash2, X } from "lucide-react";
 import { hapusBanyak, hapusRow, simpanRow } from "@/lib/actions/crud";
@@ -68,6 +68,7 @@ export function CrudManager({
 }) {
   const router = useRouter();
   const [cari, setCari] = useState("");
+  const cariTunda = useDeferredValue(cari);
   const [nilaiFilter, setNilaiFilter] = useState<Record<string, string>>({});
   const [halaman, setHalaman] = useState(1);
   const [terpilih, setTerpilih] = useState<Set<string>>(new Set());
@@ -100,7 +101,7 @@ export function CrudManager({
   }, [pending]);
 
   const hasil = useMemo(() => {
-    const q = cari.trim().toLowerCase();
+    const q = cariTunda.trim().toLowerCase();
     return rows.filter((r) => {
       if (q && !kolom.some((k) => teks(r[k.key]).toLowerCase().includes(q))) return false;
       for (const f of filter) {
@@ -116,7 +117,7 @@ export function CrudManager({
       }
       return true;
     });
-  }, [rows, cari, nilaiFilter, filter, kolom]);
+  }, [rows, cariTunda, nilaiFilter, filter, kolom]);
 
   const totalHalaman = Math.max(Math.ceil(hasil.length / PER_HALAMAN), 1);
   const hal = Math.min(halaman, totalHalaman);

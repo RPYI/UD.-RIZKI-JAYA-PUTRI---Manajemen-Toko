@@ -84,3 +84,14 @@ Login sebagai tiap role lalu cek:
 - Pengaturan: `/admin/settings/{users,app,store}` (store: backup JSON, export CSV per tabel, import, reset seed)
 - Backup JSON berisi 24 tabel + key `pengaturan` (`toko`, `app`).
 - Data layer: `src/types/erp.ts`, `src/lib/rbac.ts` (+`canViewCost`, `canAccessRoute`, `defaultRouteForRole`), `src/lib/format.ts`, `src/lib/data/{contracts,operasi,seed}.ts`, `src/lib/data/local/{store,repository}.ts`, `src/lib/data/supabase/{client,repository}.ts`. Catatan: mode local menyimpan JSON di server (`.data/db.json`), bukan localStorage browser, karena halaman dirender di server; kontrak repo sama sehingga mode supabase tinggal ganti env.
+
+
+## Catatan performa (local-first)
+
+- `next.config.ts`: `experimental.optimizePackageImports: ["lucide-react"]`, `poweredByHeader: false`. Cache-Control untuk `_next/static` sengaja TIDAK di-override karena Next sudah set `immutable` sendiri (custom header memicu peringatan build).
+- `src/lib/data/local/store.ts`: cache in-memory level modul + counter `versiCache()` dan `invalidate()`; mutasi lewat repo tidak perlu baca ulang file.
+- `src/components/jam-topbar.tsx`: jam dipisah supaya tick 1 detik tidak me-render ulang AppShell.
+- `menuFor(role)` di `src/lib/rbac.ts` di-memoize per role.
+- `xlsx` di-import dinamis di dalam handler Export (CrudManager, LaporanTabel, CekHarga).
+- Pencarian pakai `useDeferredValue` (CrudManager, Cek Harga & Stok; Cek Harga juga cocokkan harga jual).
+- Uji cepat: `npm run build && npx next start -p 3100`, lalu `curl -b "ts_uid=u-owner" -w "%{time_total}" http://localhost:3100/admin` -> sekitar 25-35 ms warm di mesin dev ini (dev mode 130-400 ms setelah compile karena HMR).

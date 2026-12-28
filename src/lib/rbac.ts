@@ -139,14 +139,20 @@ export const MENU: MenuGroup[] = [
 
 export const ALL_MENU_ITEMS = MENU.flatMap((g) => g.items);
 
-/** Menu yang terlihat untuk role tertentu (dipakai sidebar). */
+const memoMenu = new Map<Role, MenuGroup[]>();
+
+/** Menu yang terlihat untuk role tertentu (dipakai sidebar). Hasil di-memoize per role. */
 export function menuFor(role: Role): MenuGroup[] {
-  return MENU.map((g) => ({
+  const ada = memoMenu.get(role);
+  if (ada) return ada;
+  const hasil = MENU.map((g) => ({
     ...g,
     items: g.items.filter(
       (i) => i.roles.includes(role) || (i.readOnly?.includes(role) ?? false),
     ),
   })).filter((g) => g.items.length > 0);
+  memoMenu.set(role, hasil);
+  return hasil;
 }
 
 /** Cek akses satu path menu. */

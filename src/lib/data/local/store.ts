@@ -9,7 +9,20 @@ export type Db = Record<string, Record<string, unknown>[]>;
 
 const DB_PATH = path.join(process.cwd(), ".data", "db.json");
 
+// Cache in-memory level modul: satu kali baca file per proses, dipakai ulang lintas request.
 let cache: Db | null = null;
+let revisi = 0;
+
+/** Naikkan setiap ada mutasi (create/update/remove/resetSeed/import). */
+export function versiCache() {
+  return revisi;
+}
+
+/** Paksa baca ulang file pada load() berikutnya (dipakai setelah import/restore manual). */
+export function invalidate() {
+  cache = null;
+  revisi += 1;
+}
 
 /** Baca database JSON; kalau file belum ada, buat dari seed. */
 export async function load(): Promise<Db> {
@@ -24,6 +37,7 @@ export async function load(): Promise<Db> {
 }
 
 export async function save(db: Db) {
+  revisi += 1;
   await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
   await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2), "utf8");
 }

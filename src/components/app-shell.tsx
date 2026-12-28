@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { logout, pilihCabangForm } from "@/lib/actions/auth";
 import type { AlertItem } from "@/lib/alert";
 import { Toaster } from "@/components/toast";
+import { JamTopbar } from "@/components/jam-topbar";
 import type { MenuGroup } from "@/lib/rbac";
 import { ROLE_LABEL } from "@/lib/rbac";
 import type { Cabang, Role } from "@/lib/types";
@@ -87,22 +88,7 @@ export function AppShell({
     for (const g of menu) if (g.items.length > 5) awal[g.label] = true;
     return awal;
   });
-  const [jam, setJam] = useState("");
   const jejak = jejakMenu(menu, pathname);
-
-  useEffect(() => {
-    const tick = () =>
-      setJam(
-        new Date().toLocaleTimeString("id-ID", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        }),
-      );
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   // Esc menutup drawer / notifikasi
   useEffect(() => {
@@ -294,7 +280,7 @@ export function AppShell({
                 <Wifi className="size-3" /> {mode === "local" ? "LOCAL" : "SUPABASE"}
               </span>
               <span className="hidden xl:inline">{tanggal}</span>
-              <span className="angka font-mono tabular-nums text-slate-700">{jam || "--:--:--"}</span>
+              <JamTopbar />
             </div>
 
             {/* pintasan cek harga & stok */}

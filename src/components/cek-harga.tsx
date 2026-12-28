@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Printer, Search, X } from "lucide-react";
 
 export interface BarisCek {
@@ -35,6 +35,8 @@ export function CekHarga({
   const [status, setStatus] = useState<"semua" | "aktif" | "nonaktif">("semua");
   const [hanyaStok, setHanyaStok] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // mengetik tetap responsif: filter berat jalan setelah input tenang
+  const cariTunda = useDeferredValue(cari);
 
   // pintasan "/" fokus ke pencarian
   useEffect(() => {
@@ -61,10 +63,17 @@ export function CekHarga({
   );
 
   const hasil = useMemo(() => {
-    const q = cari.trim().toLowerCase();
+    const q = cariTunda.trim().toLowerCase();
     return baris
       .filter((b) => {
-        if (q && !b.nama.toLowerCase().includes(q) && !b.kode.toLowerCase().includes(q)) return false;
+        if (
+          q &&
+          !b.nama.toLowerCase().includes(q) &&
+          !b.kode.toLowerCase().includes(q) &&
+          !String(b.harga_jual).includes(q) &&
+          !rp.format(b.harga_jual).includes(q)
+        )
+          return false;
         if (kategori && b.kategori !== kategori) return false;
         if (status === "aktif" && !b.aktif) return false;
         if (status === "nonaktif" && b.aktif) return false;
@@ -75,7 +84,7 @@ export function CekHarga({
         return true;
       })
       .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
-  }, [baris, cari, kategori, status, hanyaStok]);
+  }, [baris, cariTunda, kategori, status, hanyaStok]);
 
   const filterAktif = Boolean(cari || kategori || status !== "semua" || hanyaStok);
 
@@ -118,7 +127,7 @@ export function CekHarga({
             ref={inputRef}
             value={cari}
             onChange={(e) => setCari(e.target.value)}
-            placeholder="Cari nama barang atau SKU/barcode... (tekan / untuk fokus)"
+            placeholder="Cari nama, SKU/barcode, atau harga... (tekan /)"
             aria-label="Cari nama barang atau SKU"
             className="h-9 w-full rounded-lg border border-line bg-surface pl-9 pr-8 text-sm text-slate-800 focus:border-brand focus:outline-none"
           />
