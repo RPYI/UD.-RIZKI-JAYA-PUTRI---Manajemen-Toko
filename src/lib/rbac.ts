@@ -54,6 +54,7 @@ export const MENU: MenuGroup[] = [
       },
       { label: "Biaya Operasional", href: "/admin/expenses", roles: ["owner", "keuangan"] },
       { label: "Kasir (POS)", href: "/admin/transactions/pos", roles: ["owner", "kasir", "supervisor"] },
+      { label: "Cek Harga & Stok", href: "/admin/price-check", roles: ROLES },
     ],
   },
   {

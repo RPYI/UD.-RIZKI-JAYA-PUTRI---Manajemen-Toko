@@ -14,6 +14,7 @@ import {
   LogOut,
   Menu as MenuIcon,
   ReceiptText,
+  Search,
   Settings,
   Store,
   Truck,
@@ -295,6 +296,16 @@ export function AppShell({
               <span className="hidden xl:inline">{tanggal}</span>
               <span className="angka font-mono tabular-nums text-slate-700">{jam || "--:--:--"}</span>
             </div>
+
+            {/* pintasan cek harga & stok */}
+            <Link
+              href="/admin/price-check"
+              aria-label="Cek Harga & Stok"
+              title="Cek Harga & Stok"
+              className="inline-flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-blue-50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            >
+              <Search className="size-4" />
+            </Link>
 
             {/* notifikasi */}
             <div className="relative">
