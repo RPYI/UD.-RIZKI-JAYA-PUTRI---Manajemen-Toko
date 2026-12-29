@@ -23,7 +23,7 @@ export async function ambilAlert(cabangId?: string): Promise<AlertItem[]> {
 
   for (const p of produk) {
     if (p.aktif && (qty.get(p.id) ?? 0) <= p.stok_min) {
-      items.push({ label: "Stok menipis: " + p.nama, href: "/gudang" });
+      items.push({ label: "Stok menipis: " + p.nama, href: "/admin/inventory" });
     }
   }
 
@@ -34,7 +34,7 @@ export async function ambilAlert(cabangId?: string): Promise<AlertItem[]> {
     const sisa = h.jumlah - (terbayar.get(h.id) ?? 0);
     if (sisa <= 0 || !h.jatuh_tempo) continue;
     if (new Date(h.jatuh_tempo).getTime() <= batas) {
-      items.push({ label: "Hutang jatuh tempo: " + h.jatuh_tempo, href: "/pembelian/hutang" });
+      items.push({ label: "Hutang jatuh tempo: " + h.jatuh_tempo, href: "/admin/payables" });
     }
   }
   return items;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Printer } from "lucide-react";
+import { Download, Inbox, Printer } from "lucide-react";
 
 export type FormatKolom = "teks" | "rupiah" | "angka" | "tanggal";
 
@@ -30,12 +30,20 @@ export function LaporanTabel({
   baris,
   ringkasan,
   namaFile,
+  filter,
+  idForm,
+  pesanKosong,
 }: {
   judul: string;
   kolom: KolomLaporan[];
   baris: Record<string, Nilai>[];
   ringkasan?: { label: string; value: string }[];
   namaFile: string;
+  /** Kontrol filter / judul tambahan di sisi kiri toolbar. */
+  filter?: React.ReactNode;
+  /** Id form tujuan tombol empty state (fokus + gulir ke form input). */
+  idForm?: string;
+  pesanKosong?: string;
 }) {
   async function exportExcel() {
     const XLSX = await import("xlsx");
@@ -53,6 +61,8 @@ export function LaporanTabel({
   return (
     <div className="space-y-3">
       <div className="no-print flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {filter}
         {ringkasan && ringkasan.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {ringkasan.map((r) => (
@@ -62,9 +72,8 @@ export function LaporanTabel({
               </div>
             ))}
           </div>
-        ) : (
-          <span />
-        )}
+        ) : null}
+        </div>
         <div className="flex gap-2 print:hidden">
           <button
             onClick={exportExcel}
@@ -102,8 +111,31 @@ export function LaporanTabel({
           <tbody className="divide-y divide-slate-100">
             {baris.length === 0 && (
               <tr>
-                <td colSpan={kolom.length} className="px-3 py-10 text-center text-sm text-slate-500">
-                  Tidak ada data untuk filter ini.
+                <td colSpan={kolom.length} className="px-3 py-12 text-center">
+                  <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
+                    <span className="flex size-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                      <Inbox className="size-5" />
+                    </span>
+                    <p className="text-sm font-medium text-slate-700">
+                      {pesanKosong ?? "Tidak ada data untuk filter ini."}
+                    </p>
+                    <p className="text-xs text-ink-muted">
+                      Ubah filter, atau tambahkan data baru lewat form di atas.
+                    </p>
+                    {idForm && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const el = document.getElementById(idForm);
+                          el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          el?.querySelector<HTMLElement>("select, input, textarea")?.focus();
+                        }}
+                        className="mt-1 inline-flex h-9 items-center rounded-lg bg-accent-strong px-3 text-xs font-semibold text-white hover:bg-accent-deeper"
+                      >
+                        Isi form
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             )}

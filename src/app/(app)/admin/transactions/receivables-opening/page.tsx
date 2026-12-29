@@ -1,6 +1,5 @@
 import { PageHeader } from "@/components/page-header";
-import { LaporanTabel } from "@/components/laporan-tabel";
-import { FormSederhana } from "@/components/form-sederhana";
+import { SaldoAwalPiutang } from "@/components/saldo-awal-piutang";
 import { requireAccess } from "@/lib/auth";
 import { repo } from "@/lib/data";
 import { isReadOnly } from "@/lib/rbac";
@@ -21,27 +20,14 @@ export default async function SaldoAwalPiutangPage() {
   return (
     <div className="space-y-4">
       <PageHeader judul="Saldo Awal Piutang" deskripsi="Piutang pelanggan yang sudah ada sebelum sistem dipakai." />
-      {!ro && (
-        <FormSederhana
-          jenis="saldo-awal-piutang"
-          labelPihak="Pelanggan"
-          pihak={pelanggan.map((x) => ({ value: x.id, label: x.nama }))}
-        />
-      )}
-      <LaporanTabel
-        judul="Saldo Awal Piutang"
-        namaFile="saldo-awal-piutang"
-        kolom={[
-          { key: "tanggal", label: "Tanggal", format: "tanggal" },
-          { key: "pelanggan", label: "Pelanggan" },
-          { key: "jumlah", label: "Jumlah", format: "rupiah" },
-          { key: "jatuh_tempo", label: "Jatuh Tempo", format: "tanggal" },
-          { key: "catatan", label: "Catatan" },
-        ]}
+      <SaldoAwalPiutang
+        readOnly={ro}
+        pihak={pelanggan.map((x) => ({ value: x.id, label: x.nama }))}
         baris={piutang
           .filter((x) => x.sumber === "saldo_awal")
           .map((x) => ({
             tanggal: x.tanggal,
+            pelanggan_id: x.pelanggan_id,
             pelanggan: nama.get(x.pelanggan_id) ?? "-",
             jumlah: x.jumlah,
             jatuh_tempo: x.jatuh_tempo,

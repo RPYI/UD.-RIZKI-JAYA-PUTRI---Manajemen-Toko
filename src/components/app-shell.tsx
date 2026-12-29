@@ -47,14 +47,19 @@ const KELOMPOK_GRADASI = "bg-linear-to-b from-brand via-brand-deep to-brand-ink"
 
 /** Cari grup + label menu untuk path aktif; dipakai untuk breadcrumb dan judul topbar. */
 function jejakMenu(menu: MenuGroup[], pathname: string) {
+  // cocokkan href terpanjang supaya "/admin" (Dasbor) tidak menang atas sub-route
+  let cocok: { grup: string; label: string } | null = null;
+  let panjang = -1;
   for (const g of menu) {
     for (const i of g.items) {
-      if (pathname === i.href || pathname.startsWith(i.href + "/")) {
-        return { grup: g.label, label: i.label };
+      const pas = pathname === i.href || pathname.startsWith(i.href + "/");
+      if (pas && i.href.length > panjang) {
+        panjang = i.href.length;
+        cocok = { grup: g.label, label: i.label };
       }
     }
   }
-  return { grup: "", label: "UD. RIZKI JAYA PUTRI" };
+  return cocok ?? { grup: "", label: "UD. RIZKI JAYA PUTRI" };
 }
 
 export function AppShell({
@@ -82,6 +87,17 @@ export function AppShell({
   const [lipat, setLipat] = useState(false);
   const [bukaHp, setBukaHp] = useState(false);
   const [bukaNotif, setBukaNotif] = useState(false);
+  const [notifDibaca, setNotifDibaca] = useState(() => {
+    try {
+      return (
+        typeof window !== "undefined" &&
+        sessionStorage.getItem("notif_dibaca") === String(alert.length)
+      );
+    } catch {
+      return false;
+    }
+  });
+  const jumlahNotif = notifDibaca ? 0 : alert.length;
   const [tutup, setTutup] = useState<Record<string, boolean>>(() => {
     // grup panjang (mis. Laporan & Keuangan) default terlipat supaya menu ringkas
     const awal: Record<string, boolean> = {};
@@ -89,6 +105,15 @@ export function AppShell({
     return awal;
   });
   const jejak = jejakMenu(menu, pathname);
+
+  function tandaiDibaca() {
+    setNotifDibaca(true);
+    try {
+      sessionStorage.setItem("notif_dibaca", String(alert.length));
+    } catch {
+      // abaikan
+    }
+  }
 
   // Esc menutup drawer / notifikasi
   useEffect(() => {
@@ -103,7 +128,7 @@ export function AppShell({
   }, []);
 
   const sidebar = (
-    <nav aria-label="Menu utama" className="scrollbar-tipis flex flex-1 flex-col gap-3 overflow-y-auto px-3 pb-16 pt-4">
+    <nav aria-label="Menu utama" className="scrollbar-tipis flex flex-1 flex-col gap-3 overflow-y-auto px-3 pb-20 pt-4">
       {menu.map((g) => {
         const Ikon = IKON[g.label] ?? Database;
         const adaAktif = g.items.some(
@@ -295,36 +320,59 @@ export function AppShell({
 
             {/* notifikasi */}
             <div className="relative">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={"Notifikasi" + (alert.length ? " (" + alert.length + ")" : "")}
+              <button
+                type="button"
+                aria-label={"Notifikasi" + (jumlahNotif ? " (" + jumlahNotif + ")" : "")}
                 aria-expanded={bukaNotif}
                 onClick={() => setBukaNotif((v) => !v)}
-                className="relative"
+                className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-blue-50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
-                <Bell />
-                {alert.length > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-accent-strong text-[10px] font-semibold text-white">
-                    {alert.length > 9 ? "9+" : alert.length}
+                <Bell className="size-[18px]" strokeWidth={2} />
+                {jumlahNotif > 0 && (
+                  <span className="pointer-events-none absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-strong px-1 text-[10px] font-semibold leading-none text-white">
+                    {jumlahNotif > 9 ? "9+" : jumlahNotif}
                   </span>
                 )}
-              </Button>
+              </button>
               {bukaNotif && (
-                <div className="absolute right-0 top-11 z-40 w-72 rounded-xl border border-line bg-surface p-2 shadow-lg">
-                  <p className="px-2 py-1 text-xs font-semibold text-ink-muted">Notifikasi</p>
+                <div className="absolute right-0 top-11 z-40 w-80 rounded-xl border border-line bg-surface p-2 shadow-lg">
+                  <div className="flex items-center justify-between gap-2 px-2 py-1">
+                    <p className="text-xs font-semibold text-ink-muted">Notifikasi</p>
+                    {alert.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={tandaiDibaca}
+                        disabled={notifDibaca}
+                        className="text-[11px] font-medium text-brand hover:underline disabled:text-ink-muted disabled:no-underline"
+                      >
+                        Tandai semua dibaca
+                      </button>
+                    )}
+                  </div>
                   {alert.length === 0 ? (
                     <p className="px-2 py-2 text-sm text-ink-muted">Tidak ada peringatan.</p>
                   ) : (
-                    <ul className="max-h-64 overflow-y-auto">
+                    <ul className="max-h-72 overflow-y-auto">
                       {alert.slice(0, 8).map((a, idx) => (
                         <li key={idx}>
                           <Link
                             href={a.href}
                             onClick={() => setBukaNotif(false)}
-                            className="block rounded-md px-2 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                            className={
+                              "flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-slate-100 " +
+                              (notifDibaca ? "text-ink-muted" : "text-slate-700")
+                            }
                           >
-                            {a.label}
+                            <span
+                              aria-hidden
+                              className={
+                                "size-1.5 shrink-0 rounded-full " +
+                                (notifDibaca ? "bg-line" : "bg-accent-strong")
+                              }
+                            />
+                            <span className="min-w-0 flex-1 truncate" title={a.label}>
+                              {a.label}
+                            </span>
                           </Link>
                         </li>
                       ))}
@@ -359,12 +407,12 @@ export function AppShell({
               >
                 {(nama || "?").trim().charAt(0).toUpperCase()}
               </span>
-              <span className="min-w-0 max-w-32">
-                <span className="block truncate text-xs font-medium text-slate-900">{nama}</span>
-                <Badge className="mt-0.5 bg-blue-50 text-[10px] text-brand hover:bg-blue-50">
-                  {ROLE_LABEL[role]}
-                </Badge>
+              <span className="max-w-40 truncate text-xs font-medium text-slate-900" title={nama}>
+                {nama}
               </span>
+              <Badge className="shrink-0 bg-blue-50 text-[10px] text-brand hover:bg-blue-50">
+                {ROLE_LABEL[role]}
+              </Badge>
             </div>
             <Badge className="shrink-0 bg-blue-50 text-brand md:hidden">{ROLE_LABEL[role]}</Badge>
 
