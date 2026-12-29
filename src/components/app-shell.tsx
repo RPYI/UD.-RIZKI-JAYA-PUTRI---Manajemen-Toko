@@ -343,7 +343,7 @@ export function AppShell({
                 )}
               </button>
               {bukaNotif && (
-                <div className="absolute right-0 top-11 z-40 w-80 rounded-xl border border-line bg-surface p-2 shadow-lg">
+                <div className="absolute right-0 top-11 z-40 w-80 rounded-xl border border-line bg-surface p-2 shadow-lg max-lg:fixed max-lg:inset-x-3 max-lg:top-16 max-lg:w-auto">
                   <div className="flex items-center justify-between gap-2 px-2 py-1">
                     <p className="text-xs font-semibold text-ink-muted">Notifikasi</p>
                     {alert.length > 0 && (

@@ -383,7 +383,7 @@ export function Pos({
   );
 
   return (
-    <div className="grid min-w-0 gap-4 pb-16 lg:grid-cols-5 lg:pb-0">
+    <div className="grid min-w-0 gap-4 pb-32 lg:grid-cols-5 lg:pb-0">
       <div className="min-w-0 space-y-3 lg:col-span-3">
         <div className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-sm">
           <div className="grid gap-2 sm:grid-cols-2">

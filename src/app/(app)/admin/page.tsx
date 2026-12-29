@@ -465,6 +465,26 @@ export default async function AdminPage() {
           <h3 className="flex items-center gap-1.5 border-b border-line px-4 py-3 text-sm font-semibold text-slate-800">
             <PackageX className="size-4 text-accent-strong" /> Stok Menipis
           </h3>
+          <ul className="divide-y divide-slate-100 md:hidden">
+            {d.tabel.menipis.length === 0 && (
+              <li className="px-4 py-6 text-center text-sm text-slate-500">
+                Semua stok di atas batas minimum.
+              </li>
+            )}
+            {d.tabel.menipis.map((m) => (
+              <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-slate-800">{m.nama}</p>
+                  <p className="text-[11px] text-ink-muted">{m.kode}</p>
+                </div>
+                <p className="angka shrink-0 text-right text-sm font-semibold tabular-nums text-accent-strong">
+                  {m.qty}
+                  <span className="block text-[11px] font-normal text-slate-500">min {m.min}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted">
               <tr>
@@ -495,12 +515,32 @@ export default async function AdminPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </section>
 
         <section className="overflow-x-auto rounded-xl border border-line bg-surface shadow-sm">
           <h3 className="flex items-center gap-1.5 border-b border-line px-4 py-3 text-sm font-semibold text-slate-800">
             <AlertTriangle className="size-4 text-warn" /> Hutang Jatuh Tempo
           </h3>
+          <ul className="divide-y divide-slate-100 md:hidden">
+            {d.tabel.jatuhTempo.length === 0 && (
+              <li className="px-4 py-6 text-center text-sm text-slate-500">
+                Tidak ada hutang yang jatuh tempo 7 hari ke depan.
+              </li>
+            )}
+            {d.tabel.jatuhTempo.map((h) => (
+              <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-slate-800">{h.supplier}</p>
+                  <p className="text-[11px] text-ink-muted">Jatuh tempo {tglId(h.jatuh_tempo)}</p>
+                </div>
+                <p className="angka shrink-0 text-right text-sm font-semibold tabular-nums text-slate-900">
+                  {rupiah(h.sisa)}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted">
               <tr>
@@ -528,6 +568,7 @@ export default async function AdminPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </section>
       </div>
     </div>
