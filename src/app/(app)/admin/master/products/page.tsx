@@ -18,6 +18,12 @@ export default async function Page() {
     r.list<KategoriProduk>("kategori_produk"),
   ]);
   const opsiKategori = kategori.map((k) => ({ value: k.id, label: k.nama }));
+  // HPP tidak boleh ikut terkirim ke klien untuk role tanpa hak lihat modal
+  const baris = (rows as unknown as Record<string, unknown>[]).map((x) => {
+    const o = { ...x };
+    if (!lihatHpp) delete o.hpp;
+    return o;
+  });
 
   return (
     <div className="space-y-4">
@@ -27,7 +33,7 @@ export default async function Page() {
       />
       <CrudManager
         table="produk"
-        rows={rows as unknown as Record<string, unknown>[]}
+        rows={baris}
         readOnly={ro}
         catatan={ro ? "Role kamu hanya bisa melihat data produk." : undefined}
         filter={[

@@ -150,7 +150,49 @@ export default async function BiayaPage({
           )}
         </form>
 
-        <div className="overflow-x-auto">
+        <ul className="no-print space-y-2 p-3 md:hidden">
+          {tampil.length === 0 && (
+            <li className="rounded-xl border border-line p-6 text-center text-sm text-slate-500">
+              Belum ada biaya operasional.
+            </li>
+          )}
+          {tampil.map((row) => (
+            <li key={row.id} className="rounded-xl border border-line bg-surface p-3 shadow-sm">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-slate-900">
+                    {row.keterangan || "Tanpa keterangan"}
+                  </p>
+                  <p className="text-[11px] text-ink-muted">
+                    {fmtTanggal(row.tanggal)} - {namaCabang.get(row.cabang_id) ?? "-"}
+                  </p>
+                </div>
+                <span className="angka shrink-0 text-sm font-semibold tabular-nums text-slate-900">
+                  {rupiah(Number(row.jumlah) || 0)}
+                </span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700">
+                  {namaKategori.get(row.kategori_biaya_id) ?? "-"}
+                </span>
+                {boleh && (
+                  <span className="flex gap-1">
+                    <Link
+                      href={"/admin/expenses/" + row.id + "/edit"}
+                      aria-label="Ubah biaya"
+                      className="inline-flex size-9 items-center justify-center rounded-lg border border-line text-slate-500 hover:bg-blue-50 hover:text-blue-700"
+                    >
+                      <Pencil className="size-4" />
+                    </Link>
+                    <HapusBiayaButton id={row.id} label={namaKategori.get(row.kategori_biaya_id) ?? row.id} />
+                  </span>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden overflow-x-auto md:block print:block">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
               <tr>

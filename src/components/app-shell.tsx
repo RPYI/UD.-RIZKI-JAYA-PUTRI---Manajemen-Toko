@@ -105,6 +105,14 @@ export function AppShell({
     return awal;
   });
   const jejak = jejakMenu(menu, pathname);
+  // bottom nav mobile: hanya rute yang boleh diakses role ini
+  const hrefTerbuka = new Set(menu.flatMap((g) => g.items.map((i) => i.href)));
+  const navBawah = [
+    { href: "/admin", label: "Dasbor", ikon: LayoutDashboard },
+    { href: "/admin/transactions/pos", label: "POS", ikon: ReceiptText },
+    { href: "/admin/price-check", label: "Cek Harga", ikon: Search },
+    { href: "/admin/reports/sales", label: "Laporan", ikon: BarChart3 },
+  ].filter((n) => hrefTerbuka.has(n.href));
 
   function tandaiDibaca() {
     setNotifDibaca(true);
@@ -210,7 +218,7 @@ export function AppShell({
         onClick={() => setLipat((v) => !v)}
         aria-label={lipat ? "Lebarkan sidebar" : "Lipat sidebar"}
         aria-pressed={lipat}
-        className="hidden text-blue-100 hover:bg-surface/10 hover:text-white md:inline-flex"
+        className="hidden text-blue-100 hover:bg-surface/10 hover:text-white lg:inline-flex"
       >
         {lipat ? <ChevronRight /> : <ChevronLeft />}
       </Button>
@@ -222,7 +230,7 @@ export function AppShell({
       {/* sidebar desktop */}
       <aside
         className={cn(
-          "no-print sticky top-0 hidden h-screen shrink-0 flex-col transition-[width] duration-200 md:flex",
+          "no-print sticky top-0 hidden h-screen shrink-0 flex-col transition-[width] duration-200 lg:flex",
           KELOMPOK_GRADASI,
           lipat ? "w-16" : "w-64",
         )}
@@ -236,7 +244,7 @@ export function AppShell({
 
       {/* drawer mobile */}
       {bukaHp && (
-        <div className="no-print fixed inset-0 z-40 flex md:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+        <div className="no-print fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
           <div className={cn("flex w-64 flex-col shadow-xl", KELOMPOK_GRADASI)}>
             <div className="flex h-16 items-center justify-between px-3">
               <span className="truncate text-[13px] font-semibold text-white">UD. RIZKI JAYA PUTRI</span>
@@ -261,11 +269,11 @@ export function AppShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur max-lg:border-brand-ink/40 max-lg:bg-linear-to-r max-lg:from-brand max-lg:to-brand-ink max-lg:text-white">
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="text-slate-700 max-lg:text-white max-lg:hover:bg-white/10 lg:hidden"
             onClick={() => setBukaHp(true)}
             aria-label="Buka menu"
           >
@@ -273,8 +281,8 @@ export function AppShell({
           </Button>
 
           <div className="min-w-0">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-ink-muted">
-              <Link href="/admin" className="hover:text-brand">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-ink-muted max-lg:text-blue-100">
+              <Link href="/admin" className="hover:text-brand max-lg:text-blue-100 max-lg:hover:text-white">
                 Beranda
               </Link>
               {jejak.grup && jejak.grup !== jejak.label && (
@@ -286,11 +294,11 @@ export function AppShell({
               {jejak.label !== "Dasbor" && (
                 <>
                   <span aria-hidden>/</span>
-                  <span className="truncate font-medium text-slate-700">{jejak.label}</span>
+                  <span className="truncate font-medium text-slate-700 max-lg:text-white">{jejak.label}</span>
                 </>
               )}
             </nav>
-            <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base">{jejak.label}</h1>
+            <h1 className="truncate text-sm font-semibold text-slate-900 max-lg:text-white sm:text-base">{jejak.label}</h1>
           </div>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
@@ -313,7 +321,7 @@ export function AppShell({
               href="/admin/price-check"
               aria-label="Cek Harga & Stok"
               title="Cek Harga & Stok"
-              className="inline-flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-blue-50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-blue-50 hover:text-brand max-lg:text-white max-lg:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               <Search className="size-4" />
             </Link>
@@ -325,7 +333,7 @@ export function AppShell({
                 aria-label={"Notifikasi" + (jumlahNotif ? " (" + jumlahNotif + ")" : "")}
                 aria-expanded={bukaNotif}
                 onClick={() => setBukaNotif((v) => !v)}
-                className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-blue-50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-blue-50 hover:text-brand max-lg:text-white max-lg:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
                 <Bell className="size-[18px]" strokeWidth={2} />
                 {jumlahNotif > 0 && (
@@ -423,7 +431,7 @@ export function AppShell({
                 type="submit"
                 aria-label="Keluar"
                 title="Keluar"
-                className="text-slate-500 hover:bg-red-50 hover:text-accent-strong"
+                className="text-slate-500 hover:bg-red-50 hover:text-accent-strong max-lg:text-white max-lg:hover:bg-white/10"
               >
                 <LogOut />
               </Button>
@@ -431,9 +439,45 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="flex-1 p-4 pb-24 md:p-6 lg:pb-6">{children}</main>
       </div>
       <Toaster />
+
+      {/* bottom navigation mobile */}
+      {navBawah.length > 0 && (
+        <nav
+          aria-label="Navigasi cepat"
+          className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_0_var(--color-line)] backdrop-blur lg:hidden"
+        >
+          {navBawah.map((n) => {
+            const aktif = pathname === n.href || pathname.startsWith(n.href + "/");
+            const Ikon = n.ikon;
+            return (
+              <Link
+                key={n.href}
+                href={n.href}
+                aria-current={aktif ? "page" : undefined}
+                className={
+                  "flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 " +
+                  (aktif ? "text-brand" : "text-slate-500")
+                }
+              >
+                <Ikon className="size-5" />
+                {n.label}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setBukaHp(true)}
+            aria-label="Buka menu lengkap"
+            className="flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+          >
+            <MenuIcon className="size-5" />
+            Menu
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

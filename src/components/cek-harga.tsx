@@ -218,8 +218,74 @@ export function CekHarga({
         </span>
       </p>
 
-      {/* tabel hasil */}
-      <div className="area-cetak max-h-[70vh] overflow-auto rounded-xl border border-line bg-surface shadow-sm">
+      {/* daftar kartu mobile */}
+      <ul className="no-print space-y-2 md:hidden">
+        {hasil.length === 0 && (
+          <li className="rounded-xl border border-line bg-surface p-6 text-center shadow-sm">
+            <p className="text-sm font-medium text-slate-700">
+              {filterAktif ? "Tidak ada produk yang cocok." : "Belum ada data produk."}
+            </p>
+            <p className="mt-1 text-xs text-ink-muted">
+              {filterAktif ? "Coba kata kunci lain atau reset filter." : "Tambahkan produk di Master Data."}
+            </p>
+          </li>
+        )}
+        {hasil.map((b) => {
+          const total = Object.values(b.stok).reduce((a, v) => a + v, 0);
+          const menipis = total <= b.stok_min;
+          return (
+            <li key={b.id} className="rounded-xl border border-line bg-surface p-3 shadow-sm">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-slate-900">{b.nama}</p>
+                  <p className="truncate text-[11px] text-ink-muted">
+                    {b.kode} - {b.satuan} - {b.kategori}
+                  </p>
+                </div>
+                <span
+                  className={
+                    "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium " +
+                    (b.aktif ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600")
+                  }
+                >
+                  {b.aktif ? "Aktif" : "Nonaktif"}
+                </span>
+              </div>
+              <div className="mt-2 flex items-end justify-between gap-2">
+                <span className="angka text-base font-semibold tabular-nums text-slate-900">
+                  Rp {rp.format(b.harga_jual)}
+                </span>
+                <span
+                  className={
+                    "angka rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums " +
+                    (menipis ? "bg-red-50 text-accent-strong" : "bg-slate-100 text-slate-700")
+                  }
+                >
+                  stok {total}
+                </span>
+              </div>
+              {lihatHpp && (
+                <p className="angka mt-1 text-[11px] tabular-nums text-slate-500">
+                  Harga beli Rp {rp.format(b.hpp ?? 0)} - margin {b.margin ?? 0}%
+                </p>
+              )}
+              <div className="mt-2 flex flex-wrap gap-1">
+                {cabang.map((c) => (
+                  <span
+                    key={c.id}
+                    className="angka rounded-md bg-slate-50 px-2 py-1 text-[11px] tabular-nums text-slate-600"
+                  >
+                    {c.nama}: <span className="font-semibold text-slate-800">{b.stok[c.id] ?? 0}</span>
+                  </span>
+                ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* tabel hasil (desktop + cetak) */}
+      <div className="area-cetak hidden max-h-[70vh] overflow-auto rounded-xl border border-line bg-surface shadow-sm md:block print:block">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted shadow-[inset_0_-1px_0_0_var(--color-line)]">
             <tr>

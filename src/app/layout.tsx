@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,12 @@ export const metadata: Metadata = {
   title: "UD. RIZKI JAYA PUTRI - Manajemen Toko",
   description:
     "Aplikasi internal manajemen toko, gudang, kasir (POS), dan keuangan UD. RIZKI JAYA PUTRI",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

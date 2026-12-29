@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { Download, Inbox, Printer } from "lucide-react";
 
 export type FormatKolom = "teks" | "rupiah" | "angka" | "tanggal";
@@ -23,6 +24,15 @@ function tampil(v: Nilai, f: FormatKolom = "teks") {
   return String(v);
 }
 
+const PERIODE = [
+  { key: "semua", label: "Semua" },
+  { key: "hari", label: "Hari Ini" },
+  { key: "minggu", label: "Minggu Ini" },
+  { key: "bulan", label: "Bulan Ini" },
+] as const;
+
+type PeriodeKey = (typeof PERIODE)[number]["key"];
+
 /** Tabel laporan standar: export Excel (SheetJS) + cetak/PDF lewat print CSS. */
 export function LaporanTabel({
   judul,
@@ -45,9 +55,25 @@ export function LaporanTabel({
   idForm?: string;
   pesanKosong?: string;
 }) {
+  const [periode, setPeriode] = useState<PeriodeKey>("semua");
+  const keyTanggal = kolom.find((k) => k.format === "tanggal")?.key;
+
+  const barisTampil = useMemo(() => {
+    if (!keyTanggal || periode === "semua") return baris;
+    const kini = new Date();
+    const awalHari = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate()).getTime();
+    const awalMinggu = awalHari - ((kini.getDay() + 6) % 7) * 86400000;
+    const awalBulan = new Date(kini.getFullYear(), kini.getMonth(), 1).getTime();
+    const batas = periode === "hari" ? awalHari : periode === "minggu" ? awalMinggu : awalBulan;
+    return baris.filter((r) => {
+      const t = new Date(String(r[keyTanggal] ?? "")).getTime();
+      return !Number.isNaN(t) && t >= batas;
+    });
+  }, [baris, keyTanggal, periode]);
+
   async function exportExcel() {
     const XLSX = await import("xlsx");
-    const data = baris.map((r) => {
+    const data = barisTampil.map((r) => {
       const o: Record<string, Nilai> = {};
       for (const k of kolom) o[k.label] = r[k.key] ?? null;
       return o;
@@ -58,21 +84,23 @@ export function LaporanTabel({
     XLSX.writeFile(wb, namaFile + ".xlsx");
   }
 
+  const kosong = barisTampil.length === 0;
+
   return (
     <div className="space-y-3">
       <div className="no-print flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-        {filter}
-        {ringkasan && ringkasan.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {ringkasan.map((r) => (
-              <div key={r.label} className="rounded-lg border border-line bg-surface px-3 py-1.5 shadow-sm">
-                <p className="text-[11px] text-ink-muted">{r.label}</p>
-                <p className="angka text-sm font-semibold tabular-nums text-slate-900">{r.value}</p>
-              </div>
-            ))}
-          </div>
-        ) : null}
+          {filter}
+          {ringkasan && ringkasan.length > 0 ? (
+            <div className="hidden flex-wrap gap-2 md:flex">
+              {ringkasan.map((r) => (
+                <div key={r.label} className="rounded-lg border border-line bg-surface px-3 py-1.5 shadow-sm">
+                  <p className="text-[11px] text-ink-muted">{r.label}</p>
+                  <p className="angka text-sm font-semibold tabular-nums text-slate-900">{r.value}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
         <div className="flex gap-2 print:hidden">
           <button
@@ -90,7 +118,94 @@ export function LaporanTabel({
         </div>
       </div>
 
-      <div className="area-cetak max-h-[70vh] overflow-auto rounded-xl border border-line bg-surface shadow-sm">
+      {ringkasan && ringkasan.length > 0 ? (
+        <dl className="no-print divide-y divide-slate-100 overflow-hidden rounded-xl border border-line bg-surface shadow-sm md:hidden">
+          {ringkasan.map((r) => (
+            <div key={r.label} className="flex items-center justify-between gap-3 px-3 py-2">
+              <dt className="text-xs text-ink-muted">{r.label}</dt>
+              <dd className="angka text-sm font-semibold tabular-nums text-slate-900">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+
+      {keyTanggal && (
+        <div
+          className="no-print inline-flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1"
+          role="group"
+          aria-label="Filter periode"
+        >
+          {PERIODE.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              onClick={() => setPeriode(p.key)}
+              aria-pressed={periode === p.key}
+              className={
+                "h-8 rounded-md px-3 text-xs font-medium transition-colors " +
+                (periode === p.key ? "bg-brand text-white" : "text-slate-600 hover:bg-slate-100")
+              }
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* kartu mobile */}
+      <ul className="no-print space-y-2 md:hidden">
+        {kosong && (
+          <li className="rounded-xl border border-line bg-surface p-6 text-center shadow-sm">
+            <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
+              <span className="flex size-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <Inbox className="size-5" />
+              </span>
+              <p className="text-sm font-medium text-slate-700">
+                {pesanKosong ?? "Tidak ada data untuk filter ini."}
+              </p>
+              {idForm && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById(idForm);
+                    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    el?.querySelector<HTMLElement>("select, input, textarea")?.focus();
+                  }}
+                  className="mt-1 inline-flex h-9 items-center rounded-lg bg-accent-strong px-3 text-xs font-semibold text-white hover:bg-accent-deeper"
+                >
+                  Isi form
+                </button>
+              )}
+            </div>
+          </li>
+        )}
+        {barisTampil.map((r, i) => (
+          <li key={i} className="rounded-xl border border-line bg-surface p-3 shadow-sm">
+            <p className="truncate text-sm font-medium text-slate-900">
+              {tampil(r[kolom[0].key], kolom[0].format)}
+            </p>
+            <dl className="mt-1.5 space-y-1">
+              {kolom.slice(1).map((k) => (
+                <div key={k.key} className="flex items-start justify-between gap-3 text-xs">
+                  <dt className="shrink-0 text-ink-muted">{k.label}</dt>
+                  <dd
+                    className={
+                      "min-w-0 text-right " +
+                      (k.format === "rupiah" || k.format === "angka"
+                        ? "angka font-medium tabular-nums text-slate-900"
+                        : "text-slate-700")
+                    }
+                  >
+                    {tampil(r[k.key], k.format)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+
+      <div className="area-cetak hidden max-h-[70vh] overflow-auto rounded-xl border border-line bg-surface shadow-sm md:block print:block">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted shadow-[inset_0_-1px_0_0_var(--color-line)]">
             <tr>
@@ -109,7 +224,7 @@ export function LaporanTabel({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {baris.length === 0 && (
+            {kosong && (
               <tr>
                 <td colSpan={kolom.length} className="px-3 py-12 text-center">
                   <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
@@ -139,7 +254,7 @@ export function LaporanTabel({
                 </td>
               </tr>
             )}
-            {baris.map((r, i) => (
+            {barisTampil.map((r, i) => (
               <tr key={i} className="h-row hover:bg-slate-50">
                 {kolom.map((k, ki) => (
                   <td
@@ -161,7 +276,7 @@ export function LaporanTabel({
           </tbody>
         </table>
       </div>
-      <p className="no-print text-xs text-ink-muted">{baris.length} baris data</p>
+      <p className="no-print text-xs text-ink-muted">{barisTampil.length} baris data</p>
       <div className="hidden print:block">
         <p className="mt-2 text-xs text-slate-500">{judul} - dicetak {new Date().toLocaleString("id-ID")}</p>
       </div>

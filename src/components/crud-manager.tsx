@@ -290,8 +290,99 @@ export function CrudManager({
         <p className="border-b border-slate-100 bg-amber-50 px-4 py-2 text-xs text-amber-800">{catatan}</p>
       )}
 
-      {/* tabel */}
-      <div className="area-cetak max-h-[65vh] overflow-auto">
+      {/* daftar kartu mobile */}
+      <ul className="no-print space-y-2 p-3 md:hidden">
+        {pending && tampil.length === 0 && (
+          <li className="space-y-2">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-16 animate-pulse rounded-xl bg-slate-100" />
+            ))}
+          </li>
+        )}
+        {!pending && tampil.length === 0 && (
+          <li className="rounded-xl border border-line p-6 text-center">
+            <p className="text-sm font-medium text-slate-700">
+              {cariTunda.trim() || Object.values(nilaiFilter).some(Boolean)
+                ? "Tidak ada data yang cocok dengan filter."
+                : "Belum ada data."}
+            </p>
+            {!readOnly && !(cariTunda.trim() || Object.values(nilaiFilter).some(Boolean)) && (
+              <button
+                onClick={() => setModal({ ...defaults })}
+                className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent-strong px-4 text-sm font-semibold text-white"
+              >
+                <Plus className="size-4" /> Tambah data pertama
+              </button>
+            )}
+          </li>
+        )}
+        {tampil.map((r) => {
+          const id = String(r.id);
+          const utama = kolom[0];
+          const sisa = kolom.slice(1);
+          return (
+            <li key={id} className="rounded-xl border border-line bg-surface p-3 shadow-sm">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-slate-900">
+                    {teks(r[utama.key])}
+                  </p>
+                  {utama.sub && (
+                    <p className="truncate text-[11px] text-ink-muted">{teks(r[utama.sub])}</p>
+                  )}
+                </div>
+                {!readOnly && (
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      onClick={() => setModal(r)}
+                      aria-label="Ubah"
+                      className="inline-flex size-9 items-center justify-center rounded-lg border border-line text-slate-500 hover:bg-blue-50 hover:text-blue-700"
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                    <button
+                      onClick={() => hapus([id])}
+                      aria-label="Hapus"
+                      className="inline-flex size-9 items-center justify-center rounded-lg border border-line text-slate-500 hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+              <dl className="mt-2 space-y-1">
+                {sisa.map((k) => {
+                  const v = r[k.key];
+                  const t =
+                    k.format === "rupiah" && typeof v === "number"
+                      ? rupiah(v)
+                      : k.format === "badge"
+                        ? teks(v)
+                        : (labelMap[k.key]?.[String(v)] ?? teks(v));
+                  return (
+                    <div key={k.key} className="flex items-start justify-between gap-3 text-xs">
+                      <dt className="shrink-0 text-ink-muted">{k.label}</dt>
+                      <dd
+                        className={
+                          "min-w-0 text-right " +
+                          (k.format === "rupiah"
+                            ? "angka tabular-nums font-medium text-slate-900"
+                            : "text-slate-700")
+                        }
+                      >
+                        {t}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* tabel (desktop + cetak) */}
+      <div className="area-cetak hidden max-h-[65vh] overflow-auto md:block print:block">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted shadow-[inset_0_-1px_0_0_var(--color-line)]">
             <tr>
@@ -496,6 +587,17 @@ export function CrudManager({
       )}
 
       {/* modal form */}
+      {!readOnly && (
+        <button
+          type="button"
+          onClick={() => setModal({ ...defaults })}
+          aria-label="Tambah data"
+          className="no-print fixed bottom-20 right-4 z-30 flex h-14 items-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-white shadow-lg hover:bg-accent-deeper md:hidden"
+        >
+          <Plus className="size-5" /> Tambah
+        </button>
+      )}
+
       {modal !== null && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="w-full max-w-lg overflow-hidden rounded-xl bg-surface shadow-xl">

@@ -308,11 +308,11 @@ export default async function AdminPage() {
                     omzet bulan {rupiah(c.omzetBulan)}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2 max-sm:flex-col max-sm:items-end max-sm:gap-0.5">
                   <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium tabular-nums text-brand">
                     {c.trxHari} trx
                   </span>
-                  <p className="angka w-28 text-right text-sm font-semibold tabular-nums text-slate-900">
+                  <p className="angka text-right text-sm font-semibold tabular-nums whitespace-nowrap text-slate-900 sm:w-28">
                     {rupiah(c.omzetHari)}
                   </p>
                 </div>
@@ -329,11 +329,11 @@ export default async function AdminPage() {
                   className="flex items-center justify-between gap-3 border-b border-line pb-2.5 last:border-0 last:pb-0"
                 >
                   <p className="min-w-0 flex-1 truncate text-sm text-slate-700">{s.nama}</p>
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2 max-sm:flex-col max-sm:items-end max-sm:gap-0.5">
                     <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-600">
                       {s.trx} trx
                     </span>
-                    <p className="angka w-28 text-right text-sm font-medium tabular-nums text-slate-800">
+                    <p className="angka text-right text-sm font-medium tabular-nums whitespace-nowrap text-slate-800 sm:w-28">
                       {rupiah(s.omzet)}
                     </p>
                   </div>

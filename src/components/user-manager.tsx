@@ -50,13 +50,13 @@ export function UserManager({ users, idSaya }: { users: Profile[]; idSaya: strin
       <div className="flex justify-end">
         <button
           onClick={() => setForm({ ...KOSONG })}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700"
+          className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-red-600 px-4 text-sm md:h-9 md:px-3 md:text-xs font-semibold text-white hover:bg-red-700"
         >
           <Plus className="size-4" /> Tambah User
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-sm">
+      <div className="hidden overflow-x-auto rounded-xl border border-line bg-surface shadow-sm md:block">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
@@ -100,6 +100,40 @@ export function UserManager({ users, idSaya }: { users: Profile[]; idSaya: strin
           </tbody>
         </table>
       </div>
+
+      <ul className="space-y-2 md:hidden">
+        {users.map((u) => (
+          <li key={u.id} className="rounded-xl border border-line bg-surface p-3 shadow-sm">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-800">{u.nama}</p>
+                <p className="truncate text-xs text-slate-500">{u.email ?? "-"}</p>
+              </div>
+              <div className="flex shrink-0 gap-1.5">
+                <button
+                  onClick={() => setForm({ id: u.id, nama: u.nama, email: u.email ?? "", role: u.role, aktif: u.aktif, password: "" })}
+                  className="rounded-lg border border-line p-2.5 text-slate-500 active:bg-slate-50"
+                  aria-label="Edit user"
+                >
+                  <Pencil className="size-4" />
+                </button>
+                <button
+                  onClick={() => setHapus(u)}
+                  disabled={u.id === idSaya}
+                  className="rounded-lg border border-line p-2.5 text-red-500 active:bg-red-50 disabled:opacity-30"
+                  aria-label="Hapus user"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
+            </div>
+            <div className="mt-2 flex items-center gap-2 text-xs">
+              <span className="rounded-full bg-blue-50 px-2 py-0.5 font-medium text-blue-700">{u.role}</span>
+              <span className={u.aktif ? "text-emerald-600" : "text-slate-400"}>{u.aktif ? "Aktif" : "Nonaktif"}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
 
       {form && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">

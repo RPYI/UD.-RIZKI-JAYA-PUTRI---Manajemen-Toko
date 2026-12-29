@@ -85,6 +85,7 @@ export function Pos({
   const [bayar, setBayar] = useState("");
   const [poinPakai, setPoinPakai] = useState("0");
   const [struk, setStruk] = useState<Struk | null>(null);
+  const [bukaKeranjang, setBukaKeranjang] = useState(false);
 
   const stokMap = useMemo(() => {
     const m = new Map<string, number>();
@@ -192,6 +193,7 @@ export function Pos({
           status: metode === "kredit" ? "piutang" : "lunas",
         });
         setBaris([]);
+        setBukaKeranjang(false);
         setDiskon("0");
         setBayar("");
         setPoinPakai("0");
@@ -203,9 +205,186 @@ export function Pos({
     });
   }
 
+  const kolomKanan = (
+    <>
+          <div className="rounded-xl border border-line bg-surface shadow-sm">
+            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">
+              <ShoppingCart className="size-4" /> Keranjang ({baris.length})
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="px-3 py-2.5 font-semibold">Produk</th>
+                    <th className="w-32 px-3 py-2 font-semibold">Qty</th>
+                    <th className="w-28 px-3 py-2 text-right font-semibold">Subtotal</th>
+                    <th className="w-10 px-3 py-2" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {detail.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="px-3 py-8 text-center text-sm text-slate-500">
+                        Belum ada item. Cari produk lalu tekan Enter.
+                      </td>
+                    </tr>
+                  )}
+                  {detail.map((d) => (
+                    <tr key={d.produk_id}>
+                      <td className="px-3 py-2.5">
+                        <span className="block text-sm font-medium text-slate-800">{d.produk.nama}</span>
+                        <span className="block text-[11px] text-slate-500">
+                          Rp {rp.format(d.produk.harga_jual)}
+                          {lihatHpp ? " · HPP Rp " + rp.format(d.produk.hpp) : ""}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => ubahQty(d.produk_id, d.qty - 1)}
+                            aria-label="Kurangi qty"
+                            className="rounded-md border border-line p-1 text-slate-600 hover:bg-slate-50"
+                          >
+                            <Minus className="size-3.5" />
+                          </button>
+                          <input
+                            type="number"
+                            value={d.qty}
+                            min={1}
+                            onChange={(e) => ubahQty(d.produk_id, Number(e.target.value) || 1)}
+                            className="angka h-8 w-16 rounded-md border border-line px-2 text-right text-sm tabular-nums"
+                          />
+                          <button
+                            onClick={() => ubahQty(d.produk_id, d.qty + 1)}
+                            aria-label="Tambah qty"
+                            className="rounded-md border border-line p-1 text-slate-600 hover:bg-slate-50"
+                          >
+                            <Plus className="size-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                      <td className="angka px-3 py-2.5 text-right font-medium tabular-nums text-slate-900">
+                        Rp {rp.format(d.subtotal)}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <button
+                          onClick={() => setBaris((s) => s.filter((x) => x.produk_id !== d.produk_id))}
+                          aria-label="Hapus item"
+                          className="inline-flex size-8 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-accent-strong"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-sm">
+            <label className="block space-y-1">
+              <span className="text-[11px] font-medium text-slate-500">Pelanggan</span>
+              <select value={pelangganId} onChange={(e) => setPelangganId(e.target.value)} className={kelas}>
+                <option value="">Umum (tanpa pelanggan)</option>
+                {pelanggan.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nama} · {p.poin} poin
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="grid grid-cols-2 gap-2">
+              <label className="space-y-1">
+                <span className="text-[11px] font-medium text-slate-500">Diskon (Rp)</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={diskon}
+                  onChange={(e) => setDiskon(e.target.value)}
+                  className={kelas + " angka tabular-nums"}
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[11px] font-medium text-slate-500">Poin dipakai</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={pelangganAktif?.poin ?? 0}
+                  value={poinPakai}
+                  onChange={(e) => setPoinPakai(e.target.value)}
+                  disabled={!pelangganAktif}
+                  className={kelas + " angka tabular-nums disabled:bg-slate-50"}
+                />
+              </label>
+            </div>
+
+            <div className="space-y-1 rounded-lg bg-slate-50 p-3 text-sm">
+              <div className="flex justify-between text-slate-600">
+                <span>Subtotal</span>
+                <span className="angka tabular-nums">Rp {rp.format(subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-slate-600">
+                <span>Diskon</span>
+                <span className="angka tabular-nums">- Rp {rp.format(Number(diskon) || 0)}</span>
+              </div>
+              <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-slate-900">
+                <span>Total</span>
+                <span className="angka tabular-nums">Rp {rp.format(total)}</span>
+              </div>
+            </div>
+
+            <label className="block space-y-1">
+              <span className="text-[11px] font-medium text-slate-500">Metode bayar</span>
+              <select
+                value={metode}
+                onChange={(e) => setMetode(e.target.value as typeof metode)}
+                className={kelas}
+              >
+                <option value="tunai">Tunai</option>
+                <option value="qris">QRIS</option>
+                <option value="transfer">Transfer</option>
+                <option value="kredit">Tempo (piutang)</option>
+              </select>
+            </label>
+
+            {metode !== "kredit" && (
+              <div className="grid grid-cols-2 gap-2">
+                <label className="space-y-1">
+                  <span className="text-[11px] font-medium text-slate-500">Uang bayar</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={bayar}
+                    onChange={(e) => setBayar(e.target.value)}
+                    placeholder={String(total)}
+                    className={kelas + " angka tabular-nums"}
+                  />
+                </label>
+                <div className="space-y-1">
+                  <span className="text-[11px] font-medium text-slate-500">Kembalian</span>
+                  <p className="angka h-10 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold tabular-nums text-emerald-700">
+                    Rp {rp.format(kembali)}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <button
+              onClick={bayarSekarang}
+              disabled={pending}
+              className="h-11 w-full rounded-lg bg-accent-strong text-sm font-semibold text-white shadow-sm hover:bg-accent-deeper disabled:opacity-60"
+            >
+              {pending ? "Menyimpan..." : metode === "kredit" ? "Simpan Penjualan Tempo" : "Bayar & Cetak Struk"}
+            </button>
+          </div>
+    </>
+  );
+
   return (
-    <div className="grid gap-4 lg:grid-cols-5">
-      <div className="space-y-3 lg:col-span-3">
+    <div className="grid min-w-0 gap-4 pb-16 lg:grid-cols-5 lg:pb-0">
+      <div className="min-w-0 space-y-3 lg:col-span-3">
         <div className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-sm">
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="space-y-1">
@@ -241,12 +420,16 @@ export function Pos({
           </div>
 
           {kategori.length > 0 && (
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter kategori produk">
+            <div
+              className="scrollbar-tipis -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
+              role="group"
+              aria-label="Filter kategori produk"
+            >
               <button
                 onClick={() => setKategoriId("")}
                 aria-pressed={kategoriId === ""}
                 className={
-                  "rounded-full px-3 py-1 text-xs font-medium transition-colors " +
+                  "shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors " +
                   (kategoriId === ""
                     ? "bg-brand text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200")
@@ -260,7 +443,7 @@ export function Pos({
                   onClick={() => setKategoriId(k.id)}
                   aria-pressed={kategoriId === k.id}
                   className={
-                    "rounded-full px-3 py-1 text-xs font-medium transition-colors " +
+                    "shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors " +
                     (kategoriId === k.id
                       ? "bg-brand text-white"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200")
@@ -272,209 +455,91 @@ export function Pos({
             </div>
           )}
 
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {hasilCari.map((p) => {
               const sisa = stokMap.get(p.id) ?? 0;
+              const warnaStok =
+                sisa <= 0
+                  ? "bg-red-50 text-accent-strong"
+                  : sisa <= 5
+                    ? "bg-amber-50 text-amber-700"
+                    : "bg-emerald-50 text-emerald-700";
               return (
                 <button
                   key={p.id}
                   onClick={() => tambah(p.id)}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-left hover:border-blue-300 hover:bg-blue-50/40"
+                  className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-2.5 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/40 active:bg-blue-50"
                 >
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-slate-800">{p.nama}</span>
-                    <span className="block text-[11px] text-slate-500">
-                      {p.kode} · stok {sisa} {p.satuan}
-                    </span>
-                  </span>
+                  <span className="line-clamp-2 text-xs font-medium text-slate-800 sm:text-sm">{p.nama}</span>
+                  <span className="truncate text-[10px] text-slate-500">{p.kode}</span>
                   <span className="angka whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900">
                     Rp {rp.format(p.harga_jual)}
+                  </span>
+                  <span className="flex w-full items-center justify-between gap-1">
+                    <span className={"rounded-full px-1.5 py-0.5 text-[10px] font-medium " + warnaStok}>
+                      stok {sisa}
+                    </span>
+                    <span
+                      aria-hidden
+                      className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-white"
+                    >
+                      <Plus className="size-3.5" />
+                    </span>
                   </span>
                 </button>
               );
             })}
             {hasilCari.length === 0 && (
-              <p className="text-xs text-slate-500">Produk tidak ditemukan.</p>
+              <p className="col-span-2 text-xs text-slate-500 sm:col-span-3">Produk tidak ditemukan.</p>
             )}
           </div>
         </div>
 
       </div>
 
-      <div className="space-y-3 lg:col-span-2">
-        <div className="rounded-xl border border-line bg-surface shadow-sm">
-          <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">
-            <ShoppingCart className="size-4" /> Keranjang ({baris.length})
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="px-3 py-2.5 font-semibold">Produk</th>
-                  <th className="w-32 px-3 py-2 font-semibold">Qty</th>
-                  <th className="w-28 px-3 py-2 text-right font-semibold">Subtotal</th>
-                  <th className="w-10 px-3 py-2" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {detail.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="px-3 py-8 text-center text-sm text-slate-500">
-                      Belum ada item. Cari produk lalu tekan Enter.
-                    </td>
-                  </tr>
-                )}
-                {detail.map((d) => (
-                  <tr key={d.produk_id}>
-                    <td className="px-3 py-2.5">
-                      <span className="block text-sm font-medium text-slate-800">{d.produk.nama}</span>
-                      <span className="block text-[11px] text-slate-500">
-                        Rp {rp.format(d.produk.harga_jual)}
-                        {lihatHpp ? " · HPP Rp " + rp.format(d.produk.hpp) : ""}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => ubahQty(d.produk_id, d.qty - 1)}
-                          aria-label="Kurangi qty"
-                          className="rounded-md border border-line p-1 text-slate-600 hover:bg-slate-50"
-                        >
-                          <Minus className="size-3.5" />
-                        </button>
-                        <input
-                          type="number"
-                          value={d.qty}
-                          min={1}
-                          onChange={(e) => ubahQty(d.produk_id, Number(e.target.value) || 1)}
-                          className="angka h-8 w-16 rounded-md border border-line px-2 text-right text-sm tabular-nums"
-                        />
-                        <button
-                          onClick={() => ubahQty(d.produk_id, d.qty + 1)}
-                          aria-label="Tambah qty"
-                          className="rounded-md border border-line p-1 text-slate-600 hover:bg-slate-50"
-                        >
-                          <Plus className="size-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                    <td className="angka px-3 py-2.5 text-right font-medium tabular-nums text-slate-900">
-                      Rp {rp.format(d.subtotal)}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <button
-                        onClick={() => setBaris((s) => s.filter((x) => x.produk_id !== d.produk_id))}
-                        aria-label="Hapus item"
-                        className="inline-flex size-8 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-accent-strong"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <div className="hidden min-w-0 space-y-3 lg:col-span-2 lg:block">{kolomKanan}</div>
 
-        <div className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-sm">
-          <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-slate-500">Pelanggan</span>
-            <select value={pelangganId} onChange={(e) => setPelangganId(e.target.value)} className={kelas}>
-              <option value="">Umum (tanpa pelanggan)</option>
-              {pelanggan.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nama} · {p.poin} poin
-                </option>
-              ))}
-            </select>
-          </label>
+      {baris.length > 0 && !bukaKeranjang && (
+        <button
+          type="button"
+          onClick={() => setBukaKeranjang(true)}
+          className="no-print fixed inset-x-0 bottom-16 z-30 flex h-14 items-center justify-between gap-3 border-t border-brand-ink/20 bg-linear-to-r from-brand to-brand-ink px-4 text-white shadow-[0_-4px_12px_rgba(15,23,42,0.15)] lg:hidden"
+        >
+          <span className="flex items-center gap-2 text-sm font-semibold">
+            <ShoppingCart className="size-4" /> Lihat Keranjang ({baris.length})
+          </span>
+          <span className="angka text-sm font-bold tabular-nums">Rp {rp.format(total)}</span>
+        </button>
+      )}
 
-          <div className="grid grid-cols-2 gap-2">
-            <label className="space-y-1">
-              <span className="text-[11px] font-medium text-slate-500">Diskon (Rp)</span>
-              <input
-                type="number"
-                min={0}
-                value={diskon}
-                onChange={(e) => setDiskon(e.target.value)}
-                className={kelas + " angka tabular-nums"}
-              />
-            </label>
-            <label className="space-y-1">
-              <span className="text-[11px] font-medium text-slate-500">Poin dipakai</span>
-              <input
-                type="number"
-                min={0}
-                max={pelangganAktif?.poin ?? 0}
-                value={poinPakai}
-                onChange={(e) => setPoinPakai(e.target.value)}
-                disabled={!pelangganAktif}
-                className={kelas + " angka tabular-nums disabled:bg-slate-50"}
-              />
-            </label>
-          </div>
-
-          <div className="space-y-1 rounded-lg bg-slate-50 p-3 text-sm">
-            <div className="flex justify-between text-slate-600">
-              <span>Subtotal</span>
-              <span className="angka tabular-nums">Rp {rp.format(subtotal)}</span>
-            </div>
-            <div className="flex justify-between text-slate-600">
-              <span>Diskon</span>
-              <span className="angka tabular-nums">- Rp {rp.format(Number(diskon) || 0)}</span>
-            </div>
-            <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-slate-900">
-              <span>Total</span>
-              <span className="angka tabular-nums">Rp {rp.format(total)}</span>
-            </div>
-          </div>
-
-          <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-slate-500">Metode bayar</span>
-            <select
-              value={metode}
-              onChange={(e) => setMetode(e.target.value as typeof metode)}
-              className={kelas}
-            >
-              <option value="tunai">Tunai</option>
-              <option value="qris">QRIS</option>
-              <option value="transfer">Transfer</option>
-              <option value="kredit">Tempo (piutang)</option>
-            </select>
-          </label>
-
-          {metode !== "kredit" && (
-            <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-1">
-                <span className="text-[11px] font-medium text-slate-500">Uang bayar</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={bayar}
-                  onChange={(e) => setBayar(e.target.value)}
-                  placeholder={String(total)}
-                  className={kelas + " angka tabular-nums"}
-                />
-              </label>
-              <div className="space-y-1">
-                <span className="text-[11px] font-medium text-slate-500">Kembalian</span>
-                <p className="angka h-10 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold tabular-nums text-emerald-700">
-                  Rp {rp.format(kembali)}
-                </p>
-              </div>
-            </div>
-          )}
-
+      {bukaKeranjang && (
+        <div
+          className="no-print fixed inset-0 z-40 flex items-end bg-slate-900/50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Keranjang dan pembayaran"
+        >
           <button
-            onClick={bayarSekarang}
-            disabled={pending}
-            className="h-11 w-full rounded-lg bg-accent-strong text-sm font-semibold text-white shadow-sm hover:bg-accent-deeper disabled:opacity-60"
-          >
-            {pending ? "Menyimpan..." : metode === "kredit" ? "Simpan Penjualan Tempo" : "Bayar & Cetak Struk"}
-          </button>
+            type="button"
+            aria-label="Tutup keranjang"
+            className="absolute inset-0"
+            onClick={() => setBukaKeranjang(false)}
+          />
+          <div className="scrollbar-tipis relative max-h-[88vh] w-full overflow-y-auto rounded-t-2xl bg-canvas p-3 pb-6 shadow-2xl">
+            <div className="mb-2 flex items-center justify-between px-1">
+              <p className="text-sm font-semibold text-slate-900">Keranjang &amp; Pembayaran</p>
+              <button
+                type="button"
+                onClick={() => setBukaKeranjang(false)}
+                className="h-9 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-slate-600"
+              >
+                Tutup
+              </button>
+            </div>
+            <div className="space-y-3">{kolomKanan}</div>
+          </div>
         </div>
-      </div>
+      )}
 
       {struk && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
