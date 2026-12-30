@@ -173,6 +173,12 @@ body {
   html {
     @apply font-sans;
   }
+  /* Anti geser horizontal di HP: konten lebar tidak boleh mendorong viewport. */
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
 }
 
 /* Cetak: nota POS & laporan. Elemen ber-class .area-cetak jadi satu-satunya isi kertas. */

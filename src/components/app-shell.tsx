@@ -226,7 +226,7 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink">
+    <div className="flex min-h-dvh w-full max-w-full overflow-x-clip bg-canvas text-ink">
       {/* sidebar desktop */}
       <aside
         className={cn(
@@ -246,8 +246,16 @@ export function AppShell({
       {bukaHp && (
         <div className="no-print fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
           <div className={cn("flex w-64 flex-col shadow-xl", KELOMPOK_GRADASI)}>
-            <div className="flex h-16 items-center justify-between px-3">
-              <span className="truncate text-[13px] font-semibold text-white">UD. RIZKI JAYA PUTRI</span>
+            <div className="flex h-16 items-center justify-between gap-2 px-3">
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-semibold text-white">UD. RIZKI JAYA PUTRI</p>
+                <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-blue-100">
+                  <span className="truncate" title={nama}>{nama}</span>
+                  <span className="shrink-0 rounded-md bg-surface/20 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                    {ROLE_LABEL[role]}
+                  </span>
+                </p>
+              </div>
               <Button
                 variant="ghost"
                 size="icon"
@@ -269,19 +277,19 @@ export function AppShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur max-lg:border-brand-ink/40 max-lg:bg-linear-to-r max-lg:from-brand max-lg:to-brand-ink max-lg:text-white">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/95 px-4 sm:gap-3 backdrop-blur max-lg:border-brand-ink/40 max-lg:bg-linear-to-r max-lg:from-brand max-lg:to-brand-ink max-lg:text-white">
           <Button
             variant="ghost"
             size="icon"
-            className="text-slate-700 max-lg:text-white max-lg:hover:bg-white/10 lg:hidden"
+            className="inline-flex size-9 shrink-0 items-center justify-center text-slate-700 max-lg:text-white max-lg:hover:bg-white/10 lg:hidden"
             onClick={() => setBukaHp(true)}
             aria-label="Buka menu"
           >
             <MenuIcon />
           </Button>
 
-          <div className="min-w-0">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-ink-muted max-lg:text-blue-100">
+          <div className="min-w-0 flex-1 sm:flex-none">
+            <nav aria-label="Breadcrumb" className="hidden items-center gap-1 text-[11px] sm:flex text-ink-muted max-lg:text-blue-100">
               <Link href="/admin" className="hover:text-brand max-lg:text-blue-100 max-lg:hover:text-white">
                 Beranda
               </Link>
@@ -422,16 +430,14 @@ export function AppShell({
                 {ROLE_LABEL[role]}
               </Badge>
             </div>
-            <Badge className="shrink-0 bg-blue-50 text-brand md:hidden">{ROLE_LABEL[role]}</Badge>
-
-            <form action={logout} className="ml-1 border-l border-line pl-2">
+            <form action={logout} className="sm:ml-1 sm:border-l sm:border-line sm:pl-2">
               <Button
                 variant="ghost"
                 size="icon"
                 type="submit"
                 aria-label="Keluar"
                 title="Keluar"
-                className="text-slate-500 hover:bg-red-50 hover:text-accent-strong max-lg:text-white max-lg:hover:bg-white/10"
+                className="inline-flex size-9 shrink-0 items-center justify-center text-slate-500 hover:bg-red-50 hover:text-accent-strong max-lg:text-white max-lg:hover:bg-white/10"
               >
                 <LogOut />
               </Button>
@@ -439,7 +445,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 pb-24 md:p-6 lg:pb-6">{children}</main>
+        <main className="min-w-0 w-full max-w-full flex-1 p-4 pb-24 md:p-6 lg:pb-6">{children}</main>
       </div>
       <Toaster />
 

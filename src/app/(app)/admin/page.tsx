@@ -271,22 +271,22 @@ export default async function AdminPage() {
       </div>
 
       {/* baris atas: KPI */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-5">
         {kpi.map((k) => (
           <div
             key={k.label}
             className={
-              "relative flex h-full min-h-32 flex-col overflow-hidden rounded-xl border border-line p-4 shadow-sm " +
+              "relative flex h-full min-h-24 min-w-0 flex-col overflow-hidden rounded-2xl border border-line p-3.5 shadow-sm sm:min-h-32 sm:p-4 " +
               k.kartu
             }
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="min-h-8 text-xs font-medium leading-tight opacity-90">{k.label}</p>
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface/20">
+              <p className="min-w-0 flex-1 truncate text-xs font-medium leading-tight opacity-90" title={k.label}>{k.label}</p>
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface/20">
                 <k.ikon className="size-4" />
               </span>
             </div>
-            <p className="angka mt-auto text-2xl font-semibold leading-tight tabular-nums">{k.nilai}</p>
+            <p className="angka mt-auto truncate text-xl font-semibold leading-tight tabular-nums sm:text-2xl">{k.nilai}</p>
             <p className={"mt-1 truncate text-[11px] " + k.redup}>{k.sub}</p>
           </div>
         ))}
@@ -294,7 +294,7 @@ export default async function AdminPage() {
 
       {/* baris tengah */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <section className="rounded-xl border border-line bg-surface p-4 shadow-sm">
+        <section className="min-w-0 rounded-xl border border-line bg-surface p-4 shadow-sm">
           <h3 className="text-sm font-semibold text-slate-800">Performa per Cabang</h3>
           <ul className="mt-3 space-y-2.5">
             {d.perCabang.map((c) => (
@@ -361,7 +361,7 @@ export default async function AdminPage() {
           )}
         </section>
 
-        <section className="rounded-xl border border-line bg-surface p-4 shadow-sm">
+        <section className="min-w-0 rounded-xl border border-line bg-surface p-4 shadow-sm">
           <h3 className="text-sm font-semibold text-slate-800">Indikator Cepat</h3>
           <dl className="mt-3 space-y-2.5 text-sm">
             <div className="flex items-center justify-between">
@@ -426,7 +426,7 @@ export default async function AdminPage() {
       </div>
 
       {/* grafik 7 hari */}
-      <section className="rounded-xl border border-line bg-surface p-4 shadow-sm">
+      <section className="min-w-0 rounded-xl border border-line bg-surface p-4 shadow-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-semibold text-slate-800">Grafik Penjualan 7 Hari</h3>
           <span className="text-xs text-ink-muted">total omzet per hari (Rupiah)</span>
@@ -484,7 +484,7 @@ export default async function AdminPage() {
               </li>
             ))}
           </ul>
-          <div className="hidden md:block">
+          <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted">
               <tr>
@@ -540,7 +540,7 @@ export default async function AdminPage() {
               </li>
             ))}
           </ul>
-          <div className="hidden md:block">
+          <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-ink-muted">
               <tr>
