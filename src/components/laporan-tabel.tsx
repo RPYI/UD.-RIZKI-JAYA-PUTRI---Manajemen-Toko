@@ -278,7 +278,9 @@ export function LaporanTabel({
       </div>
       <p className="no-print text-xs text-ink-muted">{barisTampil.length} baris data</p>
       <div className="hidden print:block">
-        <p className="mt-2 text-xs text-slate-500">{judul} - dicetak {new Date().toLocaleString("id-ID")}</p>
+        <p className="mt-2 text-xs text-slate-500" suppressHydrationWarning>
+          {judul} - dicetak {new Date().toLocaleString("id-ID")}
+        </p>
       </div>
     </div>
   );

@@ -390,7 +390,7 @@ export function CekHarga({
         </table>
       </div>
 
-      <p className="hidden text-xs text-slate-500 print:block">
+      <p className="hidden text-xs text-slate-500 print:block" suppressHydrationWarning>
         Cek Harga & Stok - UD. RIZKI JAYA PUTRI - dicetak {new Date().toLocaleString("id-ID")}
       </p>
     </div>
