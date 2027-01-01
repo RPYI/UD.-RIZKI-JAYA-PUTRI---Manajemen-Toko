@@ -7,6 +7,8 @@ export const dynamic = "force-dynamic";
 /** Cek cepat data layer: mode aktif + jumlah baris tiap tabel. */
 export async function GET() {
   const mode = dataMode();
+  // Mode supabase: endpoint publik, jadi cukup lapor mode hidup tanpa isi data klien.
+  if (mode === "supabase") return NextResponse.json({ ok: true, mode });
   try {
     const r = repo();
     const counts: Record<string, number> = {};

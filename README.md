@@ -43,10 +43,10 @@ UI primitif: shadcn/ui (components.json, style radix-nova, `src/components/ui/`)
 
 ## Skema & RLS
 
-`supabase/migrations/`:
+`supabase/`:
 
-- `0001_schema.sql` - 25 tabel
-- `0002_rls.sql` - helper `app_role()/has_role()` + policy per tabel
-- `0003_views_seed.sql` - view kasir tanpa HPP, seed master data
+- `migrations/001_init_rizki_jaya_putri.sql` - satu file: 25 tabel + index + helper `app_role()/has_role()` + RLS 47 policy 5 role + view kasir tanpa HPP + seed master
+- `profiles_5_role.sql` - memetakan 5 akun Supabase Auth ke tabel `profiles` (role owner/keuangan/gudang/kasir/supervisor)
+- `README.md` - panduan migrasi langkah demi langkah + query verifikasi
 
-Langkah pindah ke Supabase/Vercel: `HANDOVER.md`.
+Langkah pindah ke Supabase/Vercel: `HANDOVER.md` (repo klien: https://github.com/RPYI/UD.-RIZKI-JAYA-PUTRI---Manajemen-Toko.git).

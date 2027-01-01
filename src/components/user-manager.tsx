@@ -10,7 +10,16 @@ import type { Profile, Role } from "@/lib/types";
 const ROLE: Role[] = ["owner", "keuangan", "gudang", "kasir", "supervisor"];
 const KOSONG: DataUser = { nama: "", email: "", role: "kasir", aktif: true, password: "" };
 
-export function UserManager({ users, idSaya }: { users: Profile[]; idSaya: string }) {
+export function UserManager({
+  users,
+  idSaya,
+  mode = "local",
+}: {
+  users: Profile[];
+  idSaya: string;
+  mode?: "local" | "supabase";
+}) {
+  const akunDiAuth = mode === "supabase";
   const router = useRouter();
   const [pending, start] = useTransition();
   const [form, setForm] = useState<DataUser | null>(null);
@@ -47,10 +56,18 @@ export function UserManager({ users, idSaya }: { users: Profile[]; idSaya: strin
 
   return (
     <div className="space-y-4">
+      {akunDiAuth && (
+        <p className="rounded-lg border border-line bg-blue-50/60 px-3 py-2 text-xs leading-relaxed text-slate-600">
+          Akun login dibuat Owner di Supabase Auth (Authentication &gt; Users, tanpa public sign-up).
+          Di sini cukup atur nama, role, dan status aktif profil yang sudah terdaftar.
+        </p>
+      )}
+
       <div className="flex justify-end">
         <button
           onClick={() => setForm({ ...KOSONG })}
-          className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-red-600 px-4 text-sm md:h-9 md:px-3 md:text-xs font-semibold text-white hover:bg-red-700"
+          hidden={akunDiAuth}
+          className={`h-11 items-center gap-1.5 rounded-lg bg-red-600 px-4 text-sm md:h-9 md:px-3 md:text-xs font-semibold text-white hover:bg-red-700 ${akunDiAuth ? "hidden" : "inline-flex"}`}
         >
           <Plus className="size-4" /> Tambah User
         </button>
@@ -88,7 +105,7 @@ export function UserManager({ users, idSaya }: { users: Profile[]; idSaya: strin
                     <button
                       onClick={() => setHapus(u)}
                       disabled={u.id === idSaya}
-                      className="rounded-md border border-line p-1.5 text-red-500 hover:bg-red-50 disabled:opacity-30"
+                      className={`${akunDiAuth ? "hidden" : ""} rounded-md border border-line p-1.5 text-red-500 hover:bg-red-50 disabled:opacity-30`}
                       aria-label="Hapus user"
                     >
                       <Trash2 className="size-3.5" />
@@ -120,7 +137,7 @@ export function UserManager({ users, idSaya }: { users: Profile[]; idSaya: strin
                 <button
                   onClick={() => setHapus(u)}
                   disabled={u.id === idSaya}
-                  className="rounded-lg border border-line p-2.5 text-red-500 active:bg-red-50 disabled:opacity-30"
+                  className={`${akunDiAuth ? "hidden" : ""} rounded-lg border border-line p-2.5 text-red-500 active:bg-red-50 disabled:opacity-30`}
                   aria-label="Hapus user"
                 >
                   <Trash2 className="size-4" />
@@ -156,12 +173,14 @@ export function UserManager({ users, idSaya }: { users: Profile[]; idSaya: strin
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
-                  Password {form.id ? "(kosongkan kalau tidak ganti)" : ""}
-                </label>
-                <input className={kelas} type="text" value={form.password ?? ""} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-              </div>
+              {!akunDiAuth && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">
+                    Password {form.id ? "(kosongkan kalau tidak ganti)" : ""}
+                  </label>
+                  <input className={kelas} type="text" value={form.password ?? ""} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                </div>
+              )}
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" checked={form.aktif} onChange={(e) => setForm({ ...form, aktif: e.target.checked })} />
                 Aktif

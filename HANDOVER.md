@@ -2,6 +2,8 @@
 
 Checklist memindahkan aplikasi dari mode `local` ke akun Supabase + Vercel milik klien.
 
+Repo klien: https://github.com/RPYI/UD.-RIZKI-JAYA-PUTRI---Manajemen-Toko.git (branch `main`).
+
 ## 0. Status
 
 - Data layer punya dua mode lewat env `DATA_MODE`: `local` (JSON di `.data/db.json`, seed otomatis) dan `supabase`.
@@ -12,21 +14,17 @@ Checklist memindahkan aplikasi dari mode `local` ke akun Supabase + Vercel milik
 
 1. Buat project baru di dashboard Supabase klien. Catat region dan database password.
 2. Buka SQL Editor, jalankan satu file: `supabase/migrations/001_init_rizki_jaya_putri.sql`
-   (isi: 24 tabel + index + view + RLS 47 policy untuk 5 role, siap dijalankan sekaligus).
+   (isi: 25 tabel + index + view + RLS 25 tabel / 47 policy untuk 5 role, siap dijalankan sekaligus).
 3. Authentication > Sign In / Providers: matikan "Allow new users to sign up" (tanpa public sign-up).
 4. Authentication > Users > Add user, buat 5 akun (email + password, centang auto confirm):
    - owner, keuangan, gudang, kasir, supervisor
-5. Insert baris `profiles` untuk tiap user id (SQL Editor):
-   ```sql
-   insert into profiles (id, nama, email, role) values
-     ('<uuid-owner>',      'Owner UD. RIZKI JAYA PUTRI', 'owner@rizkijayaputri.id',      'owner'),
-     ('<uuid-keuangan>',   'Admin Keuangan',  'keuangan@rizkijayaputri.id',   'keuangan'),
-     ('<uuid-gudang>',     'Admin Gudang',    'gudang@rizkijayaputri.id',     'gudang'),
-     ('<uuid-kasir>',      'Kasir 1',         'kasir@rizkijayaputri.id',      'kasir'),
-     ('<uuid-supervisor>', 'Supervisor',      'supervisor@rizkijayaputri.id', 'supervisor');
-   ```
+5. Jalankan `supabase/profiles_5_role.sql` di SQL Editor. Skrip itu memetakan `auth.users` ke
+   `profiles` lewat email (id = auth user id, role owner/keuangan/gudang/kasir/supervisor).
+   Kalau email klien berbeda, ubah daftar email di blok `values` dulu.
    Tanpa baris `profiles`, akun bisa login tapi semua akses ditolak RLS (by design).
 6. Project Settings > API: salin Project URL dan anon (publishable) key. Jangan pakai service_role di aplikasi.
+
+Panduan langkah demi langkah + query verifikasi: `supabase/README.md`.
 
 ## 2. Env di Vercel
 
@@ -53,6 +51,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 - `src/proxy.ts`: refresh token Supabase + redirect ke `/login` kalau belum ada user.
 - `src/lib/auth.ts`: `getProfile()` ambil user dari `supabase.auth.getUser()` lalu baca `profiles` (id = auth user id). Profil nonaktif (`aktif=false`) ditolak.
 - `src/lib/actions/auth.ts`: `loginPassword` -> `signInWithPassword`, `logout` -> `signOut`. Tombol 5 akun demo otomatis hilang di mode supabase.
+- Manajemen User (`/admin/settings/users`): di mode supabase hanya bisa ubah nama/role/status profil (tanpa tambah/hapus/password) karena akun login dikelola Supabase Auth; halaman menampilkan catatan itu.
+- `/api/health` di mode supabase hanya mengembalikan `{ok, mode}` tanpa jumlah baris (endpoint publik).
 - Uji yang sudah dilakukan: `/login` mode supabase tampil tanpa panel demo; `/dasbor` tanpa env Supabase memberi error jelas "NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY belum diisi". Alur login nyata belum diuji karena belum ada project Supabase.
 
 Saat migrasi: isi 5 user di Supabase Auth (Dashboard > Authentication > Users), lalu insert baris `profiles` dengan `id` = user id itu dan `role` sesuai.

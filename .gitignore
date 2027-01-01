@@ -37,6 +37,18 @@ yarn-error.log*
 # data lokal mode DATA_MODE=local
 /.data/
 
+# backup & dump lokal (jangan pernah di-commit)
+/.backups/
+/backup/
+*.bak
+*.backup
+*.dump
+*.sqlite
+*.sqlite3
+backup-*.json
+backup_*.json
+db.json.bak*
+
 # vercel
 .vercel
 

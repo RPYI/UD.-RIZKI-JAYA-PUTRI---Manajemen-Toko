@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
-import { repo } from "@/lib/data";
+import { dataMode, repo } from "@/lib/data";
 import { TABLES, type Profile, type Role, type TableName } from "@/lib/types";
 
 export interface DataUser {
@@ -22,6 +22,21 @@ export async function simpanUser(d: DataUser) {
   const p = await requireAccess(HREF_USER);
   const r = repo();
   if (!d.nama.trim() || !d.email.trim()) throw new Error("Nama dan email wajib diisi");
+
+  // Mode supabase: akun login dibuat di Supabase Auth (tanpa public sign-up).
+  // Di sini hanya boleh ubah nama/role/status profil yang sudah punya auth user.
+  if (dataMode() === "supabase") {
+    if (!d.id) throw new Error("Akun login dibuat di Supabase Auth, bukan di sini");
+    if (d.id === p.id && !d.aktif) throw new Error("Tidak bisa menonaktifkan akun sendiri");
+    await r.update("profiles", d.id, {
+      nama: d.nama.trim(),
+      email: d.email.trim(),
+      role: d.role,
+      aktif: d.aktif,
+    });
+    revalidatePath(HREF_USER);
+    return { ok: true as const };
+  }
 
   if (d.id) {
     const patch: Partial<Profile> = {
@@ -50,6 +65,7 @@ export async function simpanUser(d: DataUser) {
 
 export async function hapusUser(id: string) {
   const p = await requireAccess(HREF_USER);
+  if (dataMode() === "supabase") throw new Error("Hapus akun lewat Supabase Auth");
   if (id === p.id) throw new Error("Tidak bisa menghapus akun sendiri");
   const r = repo();
   const semua = await r.list<Profile>("profiles");
