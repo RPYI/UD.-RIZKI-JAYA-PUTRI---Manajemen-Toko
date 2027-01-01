@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { dataMode, repo } from "@/lib/data";
@@ -20,7 +21,8 @@ function maxAge() {
  * Mode local: cookie ts_uid berisi id profile (tanpa password).
  * Mode supabase: user dari Supabase Auth, profil diambil dari tabel profiles (id = auth user id).
  */
-export async function getProfile(): Promise<Profile | null> {
+// cache(): layout + page sama-sama minta profil dalam satu request -> cukup 1 getUser + 1 query.
+async function muatProfile(): Promise<Profile | null> {
   if (dataMode() === "supabase") {
     const sb = await supabaseServer();
     const {
@@ -37,6 +39,8 @@ export async function getProfile(): Promise<Profile | null> {
   if (!p || !p.aktif) return null;
   return p;
 }
+
+export const getProfile = cache(muatProfile);
 
 export async function requireProfile(): Promise<Profile> {
   const p = await getProfile();

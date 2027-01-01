@@ -1,7 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { useFormStatus } from "react-dom";
+import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+
+/** Tombol submit dengan status pending (server action butuh 1-3 detik). */
+function TombolMasuk() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      aria-busy={pending}
+      className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-accent-strong text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-deeper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-progress disabled:opacity-70"
+    >
+      {pending ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
+      {pending ? "Memeriksa akun..." : "Masuk"}
+    </button>
+  );
+}
 
 /** Form login: toggle lihat/sembunyikan password. Aksi tetap server action dari halaman. */
 export function LoginForm({ aksi }: { aksi: (fd: FormData) => void | Promise<void> }) {
@@ -46,12 +63,7 @@ export function LoginForm({ aksi }: { aksi: (fd: FormData) => void | Promise<voi
           </button>
         </div>
       </div>
-      <button
-        type="submit"
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-accent-strong text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-deeper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-      >
-        <LogIn className="size-4" /> Masuk
-      </button>
+      <TombolMasuk />
     </form>
   );
 }
