@@ -59,7 +59,24 @@ select email, role, aktif from profiles order by role;  -- harus 5 baris
 
 Tanpa baris `profiles`, akun bisa login tapi semua permintaan ditolak RLS (memang disengaja).
 
-## 5. Isi env di Vercel
+## 5a. Pakai tombol Add di kartu Supabase (Vercel > Storage/Integrations)
+
+Kalau muncul kartu "Supabase - Postgres backend" dengan tombol Add di dashboard Vercel:
+
+1. Klik Add, pilih akun/organisasi Supabase milik klien (bukan akun pribadi developer).
+2. Pilih Create new project. Nama `ud-rizki-jaya-putri`, region Singapore (terdekat), isi database password, klik Create.
+3. Pada langkah Connect, pilih project tadi lalu klik Connect/Install. Integrasi otomatis menulis env ke project Vercel:
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, kredensial Postgres.
+   Aplikasi menerima dua nama key: anon key lama (`NEXT_PUBLIC_SUPABASE_ANON_KEY`) atau publishable key baru. Service role tidak dipakai.
+4. Tambahkan sendiri dua env ini (Settings > Environment Variables, centang Production + Preview + Development):
+   `DATA_MODE=supabase` dan `NEXT_PUBLIC_DATA_MODE=supabase`.
+5. Redeploy (Deployments > titik tiga > Redeploy) supaya env baru terbaca.
+6. Buka project Supabase tadi, lanjut ke langkah 2 di panduan ini (jalankan SQL, matikan sign-up, buat 5 akun, jalankan `profiles_5_role.sql`).
+7. Cek `https://<domain>/api/health` -> `{"ok":true,"mode":"supabase"}`. Kalau masih 500 dan pesan "belum diisi", env belum terbaca: redeploy ulang.
+
+Catatan: integrasi Vercel tidak menjalankan SQL. Skema dan RLS tetap dijalankan manual di SQL Editor (langkah 2).
+
+## 5. Isi env di Vercel (manual, kalau tidak pakai integrasi)
 
 Project Settings > Environment Variables (Production + Preview):
 
