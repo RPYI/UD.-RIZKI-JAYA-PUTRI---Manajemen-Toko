@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,6 +12,7 @@ import {
   ChevronRight,
   Database,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Menu as MenuIcon,
   ReceiptText,
@@ -60,6 +62,25 @@ function jejakMenu(menu: MenuGroup[], pathname: string) {
     }
   }
   return cocok ?? { grup: "", label: "UD. RIZKI JAYA PUTRI" };
+}
+
+/** Tombol keluar: kasih status pending supaya tidak dikira tidak bereaksi. */
+function TombolKeluar() {
+  const { pending } = useFormStatus();
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      type="submit"
+      disabled={pending}
+      aria-busy={pending}
+      aria-label={pending ? "Sedang keluar" : "Keluar"}
+      title={pending ? "Sedang keluar..." : "Keluar"}
+      className="inline-flex size-9 shrink-0 items-center justify-center text-slate-500 hover:bg-red-50 hover:text-accent-strong max-lg:text-white max-lg:hover:bg-white/10 disabled:opacity-70"
+    >
+      {pending ? <Loader2 className="animate-spin" /> : <LogOut />}
+    </Button>
+  );
 }
 
 export function AppShell({
@@ -431,16 +452,7 @@ export function AppShell({
               </Badge>
             </div>
             <form action={logout} className="sm:ml-1 sm:border-l sm:border-line sm:pl-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                type="submit"
-                aria-label="Keluar"
-                title="Keluar"
-                className="inline-flex size-9 shrink-0 items-center justify-center text-slate-500 hover:bg-red-50 hover:text-accent-strong max-lg:text-white max-lg:hover:bg-white/10"
-              >
-                <LogOut />
-              </Button>
+              <TombolKeluar />
             </form>
           </div>
         </header>
