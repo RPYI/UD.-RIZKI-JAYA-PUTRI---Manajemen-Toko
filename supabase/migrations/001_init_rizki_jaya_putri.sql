@@ -496,3 +496,15 @@ on conflict (key) do nothing;
 -- Langkah: Authentication > Users > Add user (email + password, centang auto confirm),
 -- lalu insert baris profiles dengan id = user id tersebut. Contoh:
 --   insert into profiles (id, nama, email, role) values ('<auth-user-uuid>', 'Owner UD. RIZKI JAYA PUTRI', 'owner@rizkijayaputri.id', 'owner');
+
+-- ---------- hak akses tabel untuk user yang login ----------
+-- RLS hanya membatasi BARIS. Tanpa GRANT ini semua query dari user login
+-- gagal "permission denied for table ..." (halaman 500 di Vercel).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public
+  grant usage, select on sequences to authenticated;
+-- anon sengaja tidak diberi akses tabel apa pun: aplikasi wajib login.

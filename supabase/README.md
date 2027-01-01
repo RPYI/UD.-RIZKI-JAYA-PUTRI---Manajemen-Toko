@@ -15,7 +15,9 @@ Service_role key TIDAK dipakai di aplikasi ini.
 ## 2. Jalankan skema + RLS
 
 SQL Editor > New query > tempel isi `migrations/001_init_rizki_jaya_putri.sql` > Run.
-Satu file itu berisi 25 tabel, index, helper `app_role()/has_role()`, RLS + policy untuk 5 role, view tanpa HPP, dan seed master (cabang, kategori, pengaturan).
+Satu file itu berisi 25 tabel, index, helper `app_role()/has_role()`, RLS + policy untuk 5 role, view tanpa HPP, seed master (cabang, kategori, pengaturan), dan GRANT untuk role `authenticated`.
+
+Kalau database sudah terlanjur dibuat dari versi lama file ini (tanpa GRANT tabel), jalankan juga `migrations/002_grant_authenticated.sql`. Tanpa GRANT itu, user yang sudah login tetap ditolak `permission denied for table ...` walau policy RLS benar (gejalanya halaman 500 di Vercel). Role `anon` sengaja tidak diberi akses tabel apa pun.
 
 Cek cepat sesudah jalan:
 
@@ -28,6 +30,10 @@ join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity; -- harus 0
 
 select count(*) as jumlah_policy from pg_policies where schemaname = 'public'; -- harus 47
+
+select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'r'
+  and not has_table_privilege('authenticated', c.oid, 'SELECT'); -- harus 0 baris
 ```
 
 ## 3. Matikan public sign-up
